@@ -1,12 +1,12 @@
 #!/bin/sh
-# Homebar: install the variant for this TV. Run on the TV as root from the
+# Cordolite: install the variant for this TV. Run on the TV as root from the
 # unpacked release: sh install.sh [options]
 #
 # Three methods, and the TV gets the one it has the makings for, not the one
 # its version number says (probe.sh decides; see docs/compatibility.md):
 #   Home panel  the panel inside LG's own QML Home (webOS 3 to 5, e.g. an LG C9;
 #               webOS 4 and 5 tested)
-#   system HOME Homebar replaces LG's Home: no Input Hook, no mapper (webOS 10
+#   system HOME Cordolite replaces LG's Home: no Input Hook, no mapper (webOS 10
 #               and 11, and on request on 6; a trial on 7 to 9 with --try-native-home)
 #   overlay     an overlay app with a root helper next to LG's Home: HOME bound
 #               in Input Hook, or an app tile / a mapped button (--additional-overlay)
@@ -118,7 +118,7 @@ if [ -z "$variant" ]; then
     if panel_why=$(sh "$PROBE" panel 2>&1); then variant=panel
     elif [ "$choice" = native ]; then
         variant=overlay; native=1; pass="$pass --native-home"
-        say "system HOME selected: no mapper required; recognised old Homebar mappings will be backed up and removed"
+        say "system HOME selected: no mapper required; recognised old Cordolite mappings will be backed up and removed"
     elif overlay_why=$(sh "$PROBE" overlay 2>&1); then variant=overlay
     else
         { say "installation blocked; see the requirements below"

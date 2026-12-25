@@ -42,7 +42,7 @@ copy_store() {
     dst=$STORE/$2/QML/OfflineStorage/Databases
     [ -f "$src/$DB.sqlite" ] || return 0
     mkdir -p "$dst"
-    # Keep a rollback copy before replacing only Homebar's database, not any
+    # Keep a rollback copy before replacing only Cordolite's database, not any
     # other data owned by LG Home. Both processes are stopped during copying.
     for suffix in sqlite ini sqlite-journal sqlite-wal sqlite-shm; do
         if [ ! -f "$src/$DB.$suffix" ]; then
@@ -67,7 +67,7 @@ case "${1:-status}" in
     native_ok || { echo 'Native Home supports webOS 6, 10 and 11 (7 to 9: a trial)' >&2; exit 1; }
     [ ! -f "$BASE/keep-lg-home" ] || { echo 'Disable keep-lg-home before enabling native Home' >&2; exit 1; }
     # Outside webOS 10/11 (webOS 6 included) the start is checked and logged
-    # as in the trial: LG Home comes back at once if Homebar does not come up.
+    # as in the trial: LG Home comes back at once if Cordolite does not come up.
     trial=
     grep -qE 'release (10|11)\.' /etc/starfish-release || trial=1
     [ -z "$trial" ] || sh "$BASE/native-trial.sh" begin

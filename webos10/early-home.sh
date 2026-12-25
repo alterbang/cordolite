@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cordolo (System HOME, webOS 11): Home from the first second of a boot.
+# Cordolite (System HOME, webOS 11): Home from the first second of a boot.
 #
 # The Homebrew Channel runs the boot hooks some 55 s into a boot, and only
 # then is the staged host mounted in LG Home's place; a HOME before that
@@ -72,7 +72,7 @@ case "${1:-status}" in
     [ "$(id -u)" = 0 ] || fail "run this as root on the TV"
     [ -f "$BASE/native-home" ] || fail "System HOME is not the launch method; the copy is its host"
     supported || fail "this TV has no folder for updated built-in apps at $AREA"
-    if [ -e "$EARLY" ] && ! ours; then fail "$EARLY is there and is not Cordolo's; left alone"; fi
+    if [ -e "$EARLY" ] && ! ours; then fail "$EARLY is there and is not Cordolite's; left alone"; fi
     place
     : >"$FLAG"
     sync
@@ -82,7 +82,7 @@ case "${1:-status}" in
     [ "$(id -u)" = 0 ] || fail "run this as root on the TV"
     rm -f "$FLAG"
     if [ -e "$EARLY" ]; then
-        ours || fail "$EARLY is not Cordolo's; left alone"
+        ours || fail "$EARLY is not Cordolite's; left alone"
         # The running app manager goes on starting Home from these files; with
         # the manifest gone it finds no app here at its next start.
         [ ! -f "$EARLY/appinfo.json" ] || mv "$EARLY/appinfo.json" "$EARLY/appinfo.json.off"
@@ -95,7 +95,7 @@ case "${1:-status}" in
   boot)
     if [ -f "$FLAG" ] && [ -f "$BASE/native-home" ]; then
         if [ ! -e "$EARLY" ] || ours; then place; fi
-        if active; then log 'early Home: the app manager started with Cordolo as Home'; else log 'early Home: the copy is there, the app manager did not start with it'; fi
+        if active; then log 'early Home: the app manager started with Cordolite as Home'; else log 'early Home: the copy is there, the app manager did not start with it'; fi
     elif [ -e "$EARLY" ] && ours; then
         # Turned off, or System HOME left: the manifest goes at once (so the
         # next start has LG's Home), the files once nothing runs from them.

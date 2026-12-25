@@ -3,11 +3,11 @@
 # so that a report can say where it stopped. Usage: native-trial.sh begin|verify|end
 BASE=/var/lib/webosbrew/rawin-launcher-home
 LOG=$BASE/native-trial.log
-OUT=/tmp/homebar-native-trial.txt
+OUT=/tmp/cordolite-native-trial.txt
 HOMEAPP=/usr/palm/applications/com.webos.app.home
 EXE=/usr/bin/com.webos.app.home
 # webOS 6 and 7 (or a sam without blockSystemApp while Home is LG's native
-# program): Homebar runs in place of Home's program, and sam keeps calling
+# program): Cordolite runs in place of Home's program, and sam keeps calling
 # Home a native app. The same choice as in home-takeover.sh.
 BLOCK_SCHEMA=/etc/palm/schemas/sam/applicationManager.blockSystemApp.schema
 EXE_MODE=
@@ -55,9 +55,9 @@ case "${1:-}" in
   begin)
     mkdir -p "$BASE"; : >"$LOG"
     {
-        echo "Homebar native Home trial"
+        echo "Cordolite native Home trial"
         echo "date: $(date)"
-        echo "homebar: $(cat "$BASE/VERSION" 2>/dev/null || cat "$(dirname "$0")/../VERSION" 2>/dev/null)"
+        echo "cordolite: $(cat "$BASE/VERSION" 2>/dev/null || cat "$(dirname "$0")/../VERSION" 2>/dev/null)"
         echo "release: $(cat /etc/starfish-release 2>/dev/null | head -n 2 | tr '\n' ' ')"
         echo "model: $(luna luna://com.webos.service.tv.systemproperty/getSystemInfo '{"keys":["modelName","firmwareVersion","sdkVersion"]}' | tr -d '\n ')"
         echo "uname: $(uname -a)"
@@ -65,7 +65,7 @@ case "${1:-}" in
         echo "node: $(node -v 2>&1)"
         echo "Input Hook: $([ -d /media/developer/apps/usr/palm/applications/org.webosbrew.inputhook ] && echo installed || echo no)"
         echo "Glasshouse Home: $(grep -c '"enabled"[[:space:]]*:[[:space:]]*true' /var/lib/tvweb/home.json 2>/dev/null)  Luma takeover: $(grep -c '"enabled"[[:space:]]*:[[:space:]]*true' /var/lib/luma-home/state.json 2>/dev/null)"
-        # What decides whether Homebar can run as Home's program (webOS 6).
+        # What decides whether Cordolite can run as Home's program (webOS 6).
         echo "Home program: $(ls -l "$EXE" 2>&1 | head -n 1)"
         echo "qml-runner takes --main: $(grep -a -c -e '--main' /usr/bin/qml-runner 2>/dev/null)"
         echo "Home in the bus roles: $(grep -rl 'com\.webos\.app\.home' /usr/share/luna-service2 /usr/share/ls2 2>/dev/null | head -n 8 | tr '\n' ' ')"
@@ -86,7 +86,7 @@ case "${1:-}" in
         echo "bus hub: $(ls -l /usr/sbin/ls-hubd 2>/dev/null | head -n 1)  api permissions: $(ls -d /usr/share/luna-service2/api-permissions.d 2>/dev/null)"
         echo "qml-runner knows: $(for w in --main @system_native_app interfaceMethod registerApp nativeLifeCycleInterfaceVersion; do printf '%s=%s ' "$w" "$(grep -a -c -e "$w" /usr/bin/qml-runner 2>/dev/null)"; done)"
         echo "Qt: $(ls /usr/lib/libQt5Core.so.5.* 2>/dev/null | head -n 1)"
-        echo "Homebar's other Home mounts: $(grep -E ' /usr/(bin/com\.webos\.app\.home|palm/applications/com\.webos\.app\.home)' /proc/mounts | tr '\n' ';')"
+        echo "Cordolite's other Home mounts: $(grep -E ' /usr/(bin/com\.webos\.app\.home|palm/applications/com\.webos\.app\.home)' /proc/mounts | tr '\n' ';')"
         echo "boot hooks: $(ls /var/lib/webosbrew/init.d 2>/dev/null | tr '\n' ' ')"
         snapshot "Home before"
     } >>"$LOG" 2>&1
@@ -115,8 +115,8 @@ case "${1:-}" in
     {
         cat "$LOG" 2>/dev/null
         echo; echo "-- boot log"; tail -n 40 /tmp/rawin-launcher-boot.log 2>/dev/null
-        echo; echo "-- Homebar's QML host output (/tmp/homebar-home-qml.log)"
-        tail -n 60 /tmp/homebar-home-qml.log 2>/dev/null
+        echo; echo "-- Cordolite's QML host output (/tmp/cordolite-home-qml.log)"
+        tail -n 60 /tmp/cordolite-home-qml.log 2>/dev/null
         echo; echo "-- Home windows (compositor)"
         { logread 2>/dev/null || cat /var/log/messages 2>/dev/null; } | grep -E 'surfaceItem_com\.webos\.app\.home|Swap fullscreen' | grep -v keyPressEvent | tail -n 15
         echo; echo "-- bus refusals (ls-hubd: Home, qml-runner)"

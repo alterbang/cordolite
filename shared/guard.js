@@ -3,7 +3,7 @@
 // browser can reach 127.0.0.1 too: with a plain cross-origin GET, or after DNS
 // rebinding, where the page's own name resolves to 127.0.0.1. So the Host must
 // be the loopback address, and a request that changes something must carry the
-// header the panel sets (X-Homebar): a page cannot send it without a preflight
+// header the panel sets (X-Cordolite): a page cannot send it without a preflight
 // the servers never answer. Plain ES5: webOS 4 runs this on node 0.12.
 'use strict';
 function header(req, name) { return String(((req && req.headers) || {})[name] || ''); }
@@ -11,5 +11,5 @@ function hostOk(req, port) {
   var h = header(req, 'host').toLowerCase();
   return h === '127.0.0.1:' + port || h === 'localhost:' + port || h === '[::1]:' + port;
 }
-function marked(req) { return header(req, 'x-homebar') === '1'; }
+function marked(req) { return header(req, 'x-cordolite') === '1'; }
 module.exports = { hostOk: hostOk, marked: marked };

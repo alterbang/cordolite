@@ -44,40 +44,14 @@ with tempfile.TemporaryDirectory() as tmp:
  # webOS 11 (issue #16): BACK only hid the window and the TV kept the remote on
  # the hidden Home, so the card underneath is launched again to take it back.
  home=[o for o in win.findChildren(object) if o.property('closeReason') is not None][0]
- # The helper's screensaver: over a hidden panel at once, over an open one after
- # the window has been taken down, and not within the launch itself.
- for up in (False,True):
-  if bool(win.property('visible'))!=up:engine.rootContext().setContextProperty('params',{'s':up});rp.wait(600)
-  steps=[];take=lambda v:steps.append(v);win.visibleChanged.connect(take)
-  engine.rootContext().setContextProperty('params',{'saver':True});assert bool(win.property('visible')) is True
-  rp.wait(700);win.visibleChanged.disconnect(take)
-  assert steps==([False,True] if up else [True]),(up,steps)
-  assert home.property('saverOn') is True and home.property('dark') is True
-  if up and win.property('active'):
-   # OK takes the wheel, the arrows and OK are the race's; the timer's launch
-   # changes nothing meanwhile; any other key ends it.
-   from PySide6.QtTest import QTest
-   home.forceActiveFocus();rp.wait(500)
-   assert home.property('racing') is False
-   QTest.keyClick(win,Qt.Key_Return);rp.wait(100);assert home.property('racing') is True
-   for k in (Qt.Key_Left,Qt.Key_Right,Qt.Key_Down,Qt.Key_Return):QTest.keyClick(win,k);rp.wait(60)
-   engine.rootContext().setContextProperty('params',{'saver':True,'n':9});rp.wait(400)
-   assert home.property('racing') is True and home.property('saverOn') is True and win.property('visible') is True
-   QTest.keyClick(win,Qt.Key_Escape);rp.wait(700)
-   assert home.property('racing') is False and home.property('saverOn') is False and home.property('dark') is False
-   print('PASS driving: OK takes the wheel, arrows steer, another key ends it')
-   assert win.property('visible') is False;continue
-  engine.rootContext().setContextProperty('params',{'h':up});rp.wait(600)
-  assert win.property('visible') is False and home.property('saverOn') is False
- print('PASS screensaver launch: over a hidden and an open panel, HOME ends it')
  # Several HOMEs at once, late from a busy TV: the panel is up in the end.
  for up in (False,True):
   if bool(win.property('visible'))!=up:engine.rootContext().setContextProperty('params',{'b0':up});rp.wait(500)
   for n in range(6):engine.rootContext().setContextProperty('params',{'b':n,'u':up});rp.wait(12)
   rp.wait(1300);assert bool(win.property('visible')) and home.property('foreground') is True,('several HOMEs',up)
  print('PASS several HOMEs at once leave the panel up')
- # A screen darkened by hand: neither the pointer's own keys (the remote
- # trembling on a table) nor the screensaver's timer light it up; a button does.
+ # A screen darkened by hand: the pointer's own keys (the remote
+ # trembling on a table) do not light it up; a button does.
  if not win.property('visible'):engine.rootContext().setContextProperty('params',{'d':1});rp.wait(400)
  if win.property('active'):
   from PySide6.QtQml import QQmlExpression
@@ -86,22 +60,9 @@ with tempfile.TemporaryDirectory() as tmp:
   home.forceActiveFocus();do('startDark()');rp.wait(600)
   for k in (1198,1199):QTest.keyClick(win,Qt.Key(k));rp.wait(50)
   assert home.property('dark') is True and win.property('visible') is True,'a pointer key lit the screen'
-  engine.rootContext().setContextProperty('params',{'saver':True,'d':2});rp.wait(500)
-  assert home.property('dark') is True and home.property('saverOn') is False,'the timer lit the screen'
   QTest.keyClick(win,Qt.Key_Down);rp.wait(700)
   assert home.property('dark') is False and 'key ' in home.property('darkNote'),home.property('darkNote')
-  print('PASS dark screen: stays for pointer keys and the timer, ends by a button')
-  # The race opened as an app: its menu, which the pointer's keys do not end and BACK does.
-  engine.rootContext().setContextProperty('params',{'saver':True,'race':True});rp.wait(900)
-  assert home.property('racing') is False and home.property('saverOn') is True and home.property('raceMenu') is True
-  for k in (1198,1199,Qt.Key_Right):QTest.keyClick(win,Qt.Key(k));rp.wait(50)
-  assert home.property('raceMenu') is True and home.property('saverOn') is True
-  QTest.keyClick(win,Qt.Key_Escape);rp.wait(700);assert home.property('raceMenu') is False and win.property('visible') is False
-  # OK on the screensaver still drives at once; BACK leaves.
-  engine.rootContext().setContextProperty('params',{'saver':True,'d':3});rp.wait(900);assert home.property('saverOn') is True
-  QTest.keyClick(win,Qt.Key_Return);rp.wait(100);assert home.property('racing') is True and home.property('raceMenu') is False
-  QTest.keyClick(win,Qt.Key_Escape);rp.wait(700);assert home.property('racing') is False and win.property('visible') is False
-  print('PASS the race as an app opens its menu; the screensaver is still driven at once')
+  print('PASS dark screen: stays for pointer keys, ends by a button')
  if not win.property('visible'):engine.rootContext().setContextProperty('params',{'n':2});rp.wait(300)
  # BACK closes on its release: the window stays for the release the compositor delivers.
  from PySide6.QtTest import QTest

@@ -1,5 +1,5 @@
 // Settings → Remote button: one remote button besides HOME that opens
-// Homebar in the overlay modes. The panel asks for a press twice, shows which
+// Cordolite in the overlay modes. The panel asks for a press twice, shows which
 // button it was, and the binding is written to Input Hook or Magic Mapper by
 // the shared launch module, which never takes over a button that has another
 // action. Without either mapper the panel only shows the code it read.

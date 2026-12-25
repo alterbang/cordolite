@@ -10,7 +10,7 @@ KEYS='/home/root/.config/lginputhook/keybinds.json'
 DB='9969c85c6e1c20a73a4ac456d46e31f7'
 class TV:
  def __init__(self, mode='legacy', release='10.3.1', mapper=True):
-  self.tmp=tempfile.TemporaryDirectory(prefix='homebar-mode-'); self.root=Path(self.tmp.name)
+  self.tmp=tempfile.TemporaryDirectory(prefix='cordolite-mode-'); self.root=Path(self.tmp.name)
   self.env=dict(os.environ, TV_ROOT=str(self.root),PATH=str(self.root/'bin')+':'+os.environ['PATH'])
   for p in [BASE+'/app',BASE+'/native-app',APP,HOME,'/bin','/proc','/etc','/var/lib/tvweb','/tmp']:(self.p(p)).mkdir(parents=True,exist_ok=True)
   self.put('/usr/bin/qml-runner','runner');self.put('/etc/starfish-release','release '+release);self.put('/proc/mounts','');self.put('/proc/uptime','50.00 10.00')

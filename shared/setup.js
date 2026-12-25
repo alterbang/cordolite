@@ -1,4 +1,4 @@
-// Homebar's setup server, on port 8898 in both variants: the overlay's helper
+// Cordolite's setup server, on port 8898 in both variants: the overlay's helper
 // starts it, and on webOS 4 the boot hook runs it on its own (node setup.js
 // <folder>). It does three things:
 //   - the weather for the panel's status chip, from Open-Meteo, for the place
@@ -31,11 +31,7 @@ var WEATHER_TTL = 15 * 60 * 1000;
 var AUTO_TTL = 6 * 3600 * 1000;
 var PANEL_LOG = '/tmp/rawin-launcher-panel.log';
 
-// extra.saver: the screensaver's timer ({item(), set(value)}), where the helper
-// has one: the first of the quick panel's settings.
-function start(base, extra) {
-  var saver = extra && extra.saver;
-  function withSaver(r) { if (saver && r && r.items) r.items.unshift(saver.item()); return r; }
+function start(base) {
   var placeFile = path.join(base, 'weather.json');
   var page = fs.readFileSync(path.join(__dirname, 'setup.html'));
   var token = crypto.randomBytes(6).toString('hex');
@@ -196,17 +192,13 @@ function start(base, extra) {
       // The quick panel: read, or one setting changed, which only the panel
       // may ask for (loopback, its header).
       if (url.pathname === '/quick' && isLocal(req) && guard.hostOk(req, PORT)) {
-        if (req.method === 'GET') return quickSettings.read(function (r) { send(res, 200, withSaver(r)); });
+        if (req.method === 'GET') return quickSettings.read(function (r) { send(res, 200, r); });
         if (req.method !== 'POST' || !guard.marked(req)) return send(res, 403, {ok: false, error: 'header'});
         return readBody(req, function (text) {
           var b = null;
           try { b = JSON.parse(text); } catch (e) {}
           if (!b || typeof b !== 'object') return send(res, 400, {ok: false, error: 'setting'});
-          if (saver && b.key === 'saver') {
-            if (!saver.set(b.value)) return send(res, 200, {ok: false, error: 'value'});
-            return quickSettings.read(function (r) { send(res, 200, withSaver(r)); });
-          }
-          quickSettings.write(String(b.key || ''), b.value, b.input, function (r) { send(res, 200, withSaver(r)); });
+          quickSettings.write(String(b.key || ''), b.value, b.input, function (r) { send(res, 200, r); });
         });
       }
       if (url.pathname === '/weather' && isLocal(req) && guard.hostOk(req, PORT)) {
@@ -250,7 +242,7 @@ function start(base, extra) {
       send(res, 500, {ok: false, error: String(e)});
     }
   });
-  server.on('error', function (e) { console.error('homebar setup: ' + e.message); });
+  server.on('error', function (e) { console.error('cordolite setup: ' + e.message); });
   server.listen(PORT, '0.0.0.0');
   return server;
 }

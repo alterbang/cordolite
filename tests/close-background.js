@@ -1,5 +1,5 @@
 // Free up memory on the overlay: the helper closes the apps running in the
-// background one by one (closeByAppId), never the one on screen, Homebar, its
+// background one by one (closeByAppId), never the one on screen, Cordolite, its
 // helpers or LG's own, and no longer calls closeAllApps. The function is taken
 // from the helper's source and run against a stand-in luna.
 const fs = require('fs'), vm = require('vm'), assert = require('assert'), path = require('path');
@@ -32,5 +32,5 @@ context.run().then((r) => {
   return context.run();
 }).then((r) => {
   assert.strictEqual(r.returnValue, false);
-  console.log('PASS close background apps: on-screen app, Homebar and LG apps kept, failures counted');
+  console.log('PASS close background apps: on-screen app, Cordolite and LG apps kept, failures counted');
 }).catch((e) => { console.error(e); process.exit(1); });

@@ -92,7 +92,7 @@ or_note() { out=$("$@" 2>/dev/null); if [ -n "$out" ]; then echo "$out"; else ec
         helper /foreground
         helper /inputs
         # How this TV's compositor treats BACK for overlay windows such as
-        # Homebar's (the webOS 11 BACK problem of System HOME).
+        # Cordolite's (the webOS 11 BACK problem of System HOME).
         if [ -f "$OVERLAY_BASE/native-home" ] && [ -d /usr/lib/qml/WebOSCompositor ]; then
             echo "-- compositor: BACK policy and overlay windows"
             grep -rn -E '_WEBOS_ACCESS_POLICY_KEYS_BACK|_WEBOS_WINDOW_TYPE_OVERLAY.*&&|ItemStateNormal' /usr/lib/qml/WebOSCompositor 2>/dev/null | sed 's|/usr/lib/qml/WebOSCompositor/||' | cut -c1-180 | head -n 30
@@ -118,7 +118,7 @@ or_note() { out=$("$@" 2>/dev/null); if [ -n "$out" ]; then echo "$out"; else ec
     if [ -f "$OVERLAY_BASE/native-trial.log" ]; then
         section "Native Home trial (webOS 6 to 9)"
         cat "$OVERLAY_BASE/native-trial.log"
-        if [ -f /tmp/homebar-home-qml.log ]; then echo "-- Homebar's QML host output"; tail -n 40 /tmp/homebar-home-qml.log; fi
+        if [ -f /tmp/cordolite-home-qml.log ]; then echo "-- Cordolite's QML host output"; tail -n 40 /tmp/cordolite-home-qml.log; fi
     fi
     show /home/root/.config/lginputhook/keybinds.json
     echo

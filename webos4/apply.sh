@@ -74,10 +74,10 @@ if [ "${1:-}" = --reopen ]; then
             # LG may treat the cold launch as preload. Once the host is running,
             # a warm launch shows its window without synthesising a HOME toggle.
             luna-send -n 1 luna://com.webos.applicationManager/launch '{"id":"com.webos.app.home","params":{"activateType":"home","launchType":"homeKey"}}' </dev/null
-            log 'Homebar reopened after restart'
+            log 'Cordolite reopened after restart'
             exit 0
         fi
     done
-    log 'Homebar restart: launch failed; press HOME to retry'
+    log 'Cordolite restart: launch failed; press HOME to retry'
     exit 1
 fi

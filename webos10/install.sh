@@ -1,5 +1,5 @@
 #!/bin/sh
-# Homebar installer, the overlay variant (an overlay app with a root helper;
+# Cordolite installer, the overlay variant (an overlay app with a root helper;
 # webOS 10 tested). Run on the TV as root, from the unpacked release:
 # sh webos10/install.sh, or sh install.sh, which picks the variant.
 #   --keep-lg-home     leave LG's Home in place (no black stand-in); without the
@@ -205,7 +205,7 @@ node "$BASE/integration.js" legacy-key "$HOME_KEY" "$HOME_KEY_EXEC"
 elif [ -n "$ADDITIONAL_OVERLAY" ]; then
     say "additional overlay: existing mapper bindings preserved; HOME belongs to your main launcher"
 else
-    say "HOME -> system Homebar QML host (native takeover, no Input Hook mapping)"
+    say "HOME -> system Cordolite QML host (native takeover, no Input Hook mapping)"
 fi
 
 mkdir -p /var/lib/webosbrew/init.d
@@ -219,5 +219,5 @@ until wget -q -O - http://127.0.0.1:8899/ping >/dev/null 2>&1; do
     sleep 2
 done
 if [ -n "$ADDITIONAL_OVERLAY" ] && [ -z "$NATIVE_HOME" ]; then sh "$BASE/mode-switch.sh" tile || true; fi
-if [ -n "$ADDITIONAL_OVERLAY" ] && [ -z "$NATIVE_HOME" ]; then say "done. Open Homebar with your configured button or app tile."; else say "done. Press HOME on the remote."; fi
+if [ -n "$ADDITIONAL_OVERLAY" ] && [ -z "$NATIVE_HOME" ]; then say "done. Open Cordolite with your configured button or app tile."; else say "done. Press HOME on the remote."; fi
 say "uninstall: sh $BASE/uninstall.sh"

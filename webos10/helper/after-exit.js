@@ -64,7 +64,7 @@ class AfterExit {
     if (this.none) {
       this.log('return to an input is off');
       // With system HOME there is no LG Home to fall back to: if nothing came up
-      // meanwhile, open Homebar rather than leave the screen black.
+      // meanwhile, open Cordolite rather than leave the screen black.
       if (native) this.later(() => { if (this.card === '' && !this.homeTaken()) this.launch(HOME); }, 4000);
       return;
     }

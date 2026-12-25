@@ -1,5 +1,5 @@
 """Apps: hold OK opens an app's menu (favourites, hide, and uninstall for an
-app the TV marks removable, never Homebar's own helpers), YELLOW still adds the
+app the TV marks removable, never Cordolite's own helpers), YELLOW still adds the
 favourite at once, an uninstall asks first (on No), and an app that leaves the
 TV's list leaves the favourites and the hidden list too."""
 import importlib.util,json,tempfile
@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as tmp:
   QCoreApplication.sendEvent(v,QKeyEvent(QEvent.KeyRelease,code,Qt.NoModifier,'',False,1));rp.wait(80)
  data=dict(page='apps',favs=[x[0] for x in rp.APPS[:2]],inputs=rp.inputs(rp.INPUTS),usb=[],settings={'lang':'en','motion':False,'sort':'name'})
  root.scene(json.dumps(data));js('shell.ready=true;shell.forceActiveFocus()');rp.wait(100)
- # Netflix removable, YouTube not (a system app), and Homebar's own kept.
+ # Netflix removable, YouTube not (a system app), and Cordolite's own kept.
  js('shell.applications=[{id:"netflix",title:"Netflix",icon:"",removable:true},{id:"youtube.leanback.v4",title:"YouTube",icon:"",removable:false},'
     '{id:"org.webosbrew.hbchannel",title:"Homebrew Channel",icon:"",removable:true}];shell.page="apps"');rp.wait(100)
  count=0

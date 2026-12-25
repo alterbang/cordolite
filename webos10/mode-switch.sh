@@ -66,7 +66,7 @@ tile() {
     luna-send -n 1 luna://com.webos.applicationManager/listLaunchPoints '{}' </dev/null 2>/dev/null |
         grep -q '"id": *"org.rawin.launcher"' && return 0
     luna-send -n 1 luna://com.webos.service.applicationmanager/addLaunchPoint \
-        "{\"id\":\"org.rawin.launcher\",\"title\":\"Homebar\",\"icon\":\"$APP/icon.png\"}" </dev/null >/dev/null 2>&1
+        "{\"id\":\"org.rawin.launcher\",\"title\":\"Cordolite\",\"icon\":\"$APP/icon.png\"}" </dev/null >/dev/null 2>&1
 }
 paths() {
     printf '%s\n' "$BASE/native-home" "$BASE/additional-overlay" "$BASE/keep-lg-home" "$BASE/keys-before-native.json" "$BASE/mapper-backup.json" "$APP/Config.js"

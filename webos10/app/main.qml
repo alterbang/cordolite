@@ -1,4 +1,4 @@
-// Homebar overlay (webOS 10 and the untested versions tried with it): the
+// Cordolite overlay (webOS 10 and the untested versions tried with it): the
 // shared panel (Panel.qml, generated from ui/Launcher.qml by tools/build.py)
 // in a developer QML overlay window run by qml-runner. HOME relaunches the
 // app; qml-runner resets the "params" context property, which shows the
@@ -54,7 +54,7 @@ WebOSWindow {
     // The app manager keeps its loading spinner on screen until a launched
     // app shows a window: a preloaded start maps the window for a moment,
     // with the panel faded out (nothing is drawn), and hides it again.
-    // How BACK closes Homebar as System HOME: it hides the window ("none").
+    // How BACK closes Cordolite as System HOME: it hides the window ("none").
     // On an LG G5 (webOS 11) the remote then stayed with the hidden panel,
     // which neither the app manager's relaunch ("home"), launching the card
     // underneath again ("card") nor a HOME key through the TV's input path
@@ -108,7 +108,7 @@ WebOSWindow {
     }
 
     Component.onCompleted: {
-        // Homebar answers BACK itself, and says so with the access policy LG's
+        // Cordolite answers BACK itself, and says so with the access policy LG's
         // own overlays carry (Luma sets the same). Without it the compositor of
         // webOS 11 kept BACK: it hid the panel without telling it and left the
         // remote on the invisible window until HOME (an LG G5). webOS 10 adds the
@@ -121,7 +121,7 @@ WebOSWindow {
         // A held BACK reaches apps as EXIT: the compositor turns the long press
         // into that key (StarfishKeyFilter). Unclaimed, the compositor handled
         // EXIT itself and hid the panel the way BACK did before (issue #18), so
-        // Homebar claims it too and closes on it.
+        // Cordolite claims it too and closes on it.
         try {
             win.windowProperties["_WEBOS_ACCESS_POLICY_KEYS_EXIT"] = "true";
             note("EXIT claimed: " + win.windowProperties["_WEBOS_ACCESS_POLICY_KEYS_EXIT"]);
@@ -132,7 +132,6 @@ WebOSWindow {
         // Launching the regular app tile while takeover is enabled must bring
         // the Home instance forward, not leave two independent panels running.
         initialized = true;
-        if (startup && startup.saver === true) home.startSaver(startup.race === true);
         home.http("/home", function(r) {
             win.backMode = r.backMode || "";
             if (!nativeHome && r.nativeHome) home.http("/launch?id=com.webos.app.home", function() { win.hide(); Qt.quit(); });
@@ -142,7 +141,7 @@ WebOSWindow {
     color: "transparent"
     readonly property bool nativeHome: Config.nativeHome === true
     appId: nativeHome ? "com.webos.app.home" : "org.rawin.launcher"
-    title: "Homebar"
+    title: "Cordolite"
 
     // What each HOME found and did, for diagnose.sh (/tmp/rawin-launcher-panel.log,
     // kept by the setup server): on a webOS 11 TV a first HOME sometimes did
@@ -166,20 +165,8 @@ WebOSWindow {
         if (!initialized) return;
         note("launch " + JSON.stringify(launchParams || {}).slice(0, 160));
         if (isPreload(launchParams)) return;
-        // The helper's timer: the panel as a screensaver, whatever it was doing.
-        // With the panel open, an app launched from elsewhere covers it without
-        // a word: the window still says shown and active, so it is mapped anew.
-        if (launchParams && launchParams.saver === true) {
-            // Already there, being driven or after it: nothing to start again.
-            // Nor over a screen darkened by hand: the timer must not light it up.
-            var race = launchParams.race === true;
-            if (win.visible && win.active && home.dark && !race) return;
-            if (win.visible) { note("-> screensaver, mapped again"); mapAgain(true, race); }
-            else { note("-> screensaver"); show(); home.startSaver(race); }
-            return;
-        }
         // Settings → Remote button waiting for a press: the press may be the
-        // button already bound to Homebar, whose launch must not hide the panel.
+        // button already bound to Cordolite, whose launch must not hide the panel.
         if (win.visible && home.foreground && (home.buttonStep === "first" || home.buttonStep === "second")) return;
         // HOMEs pressed while the TV was too busy to answer come all at once, and
         // hiding and mapping in turn left a window that was up and not on screen
@@ -192,7 +179,7 @@ WebOSWindow {
         // screensaver), and showing it again changes nothing: it is unmapped
         // and mapped anew. Before, that took a second HOME (the first hid it).
         if (win.visible && home.foreground && win.active) { note("-> hide"); hide(); }
-        else if (win.visible) { note("-> map again"); mapAgain(false); }
+        else if (win.visible) { note("-> map again"); mapAgain(); }
         else { note("-> show"); show(); }
     }
     // Taken down and put up again. Not within the launch itself: the QML host
@@ -200,14 +187,12 @@ WebOSWindow {
     // hidden there, and a covered window stayed covered (a B4).
     property real homeAt: 0
     Timer { id: burstTimer; interval: 700; onTriggered: if (!win.visible || !home.foreground) win.show() }
-    property bool saverNext: false
-    property bool raceNext: false
-    function mapAgain(saver, race) { hideTimer.stop(); saverNext = saver; raceNext = race === true; unmapTimer.restart(); }
+    function mapAgain() { hideTimer.stop(); unmapTimer.restart(); }
     Timer { id: unmapTimer; interval: 100; onTriggered: { win.visible = false; remapTimer.restart(); } }
-    Timer { id: remapTimer; interval: 200; onTriggered: { var saver = saverNext; show(); if (saver) home.startSaver(raceNext); } }
+    Timer { id: remapTimer; interval: 200; onTriggered: show() }
 
     function show() {
-        hideTimer.stop(); mapTimer.stop(); unmapTimer.stop(); remapTimer.stop(); saverNext = false;
+        hideTimer.stop(); mapTimer.stop(); unmapTimer.stop(); remapTimer.stop();
         win.visible = true;
         // The window takes the focus too: the next HOME goes by it (see above).
         win.requestActivate();
@@ -241,7 +226,6 @@ WebOSWindow {
         id: home
         anchors.fill: parent
         covered: coveredTimer.covered
-        onSaverRateChanged: win.note("screensaver " + saverRate)
         onDarkNoteChanged: win.note("dark screen ended by " + darkNote)
         foreground: !win.preloaded
         onCloseRequested: if (home.closeReason === "back") win.closeByBack(); else win.hide()

@@ -25,7 +25,7 @@ if [ -d /var/lib/webosbrew/rawin-launcher-home/mode-switch-lock ]; then
 fi
 LOG=/tmp/rawin-launcher-boot.log
 # Early Home (early-home.sh): bring its copy up to date, or remove one that
-# was turned off; it notes in the boot log whether Home was Cordolo's from
+# was turned off; it notes in the boot log whether Home was Cordolite's from
 # the start.
 if [ -f /var/lib/webosbrew/rawin-launcher-home/early-home.sh ]; then
   sh /var/lib/webosbrew/rawin-launcher-home/early-home.sh boot
@@ -53,7 +53,7 @@ fi
 # not for the helper too, so LG's Home is replaced some seconds sooner. Its
 # result is left in $MOUNTED for the preload below, which must wait for the
 # mount; otherwise it can launch the original firmware Home during a cold
-# boot instead of Homebar. takeover.sh refuses later takeovers or mapper
+# boot instead of Cordolite. takeover.sh refuses later takeovers or mapper
 # conflicts itself instead of fighting them.
 MOUNTED=/tmp/rawin-launcher-native-mount
 rm -f "$MOUNTED" /tmp/rawin-launcher-home-front

@@ -65,7 +65,7 @@ that tried it keeps the copy until `home-override.sh remove` and a reboot.
 With System HOME the staged host is mounted in LG Home's place by the boot
 hook, and the Homebrew Channel starts the hooks late: on an LG B4 with webOS
 11.2 its start script ran 55 s into a boot (it is started by an Activity
-Manager activity, when the boot is done) and Cordolo had Home at 65 to 69 s. A
+Manager activity, when the boot is done) and Cordolite had Home at 65 to 69 s. A
 HOME before that opened LG's Home.
 
 `early-home.sh` puts a copy of the staged host, as `com.webos.app.home`
@@ -83,7 +83,7 @@ sh /var/lib/webosbrew/rawin-launcher-home/early-home.sh disable   # then restart
 
 Result, B4 (OLED55B46LA, webOS 11.2.0): **works**. The app manager reads Home
 from the copy from its start (`folderPath` in `/media/system/apps`, version
-99.0.0, type qml); a HOME 40 s into a boot opened Cordolo. The store apps
+99.0.0, type qml); a HOME 40 s into a boot opened Cordolite. The store apps
 area of the experiment above, `/media/cryptofs/apps`, is ignored for Home on
 webOS 11.2: after a restart Home was still LG's (flutter, 2.0.0).
 
@@ -128,18 +128,18 @@ test TVs:
   arrow animation, pointer use, app switching and a cold boot before calling it
   faster.
 - **Switching is a journalled change** (`mode-switch.sh`): a failure or a power
-  loss rolls back, Cordolo's databases are copied between the two hosts, and the
+  loss rolls back, Cordolite's databases are copied between the two hosts, and the
   card that was in front is brought back, because the Home host first opens as a
   card of its own and LG would otherwise fall back to Live TV.
 - **The app manager keeps what it read about Home.** A Home identity with a
   launch point of its own (`visible: true`) cannot be blocked and reread, so the
   staged manifest keeps `visible: false`; a restart of the TV clears a wrong
   state.
-- **Magic Mapper and Input Hook:** recognised Cordolo rules are backed up and
+- **Magic Mapper and Input Hook:** recognised Cordolite rules are backed up and
   removed when switching to System HOME and restored for the additional
   overlay only where you did not change them since; other actions stay.
 
-From the unpacked release: `sh rawin-launcher/install.sh --native-home`. To
+From the unpacked release: `sh cordolite/install.sh --native-home`. To
 return to the overlay: *Launcher settings → Advanced → Launch method*, or
 `sh /var/lib/webosbrew/rawin-launcher-home/native-home.sh disable`; `status`
 shows the state.

@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
  langs=[o for o in js('shell.optionsFor("lang").map(function(o){return o.id;})') if o!='system'];ok(len(langs)==10,langs)
  for l in langs:
   js('shell.settings=shell.validSettings({lang:"%s"})'%l)
-  for k in ['place_type','place_search','place_auto_btn','place_close','place_none','place_failed','place_searching','place_ok_hint','set_weather_left','set_level_row','set_cut_title']:
+  for k in ['place_type','place_search','place_auto_btn','place_close','place_none','place_failed','place_searching','place_ok_hint','set_weather_left','set_level_row']:
    ok(js('shell.t("%s")'%k) not in ('',k,None),(l,k,js('shell.t("%s")'%k)))
  js('shell.settings=shell.validSettings({lang:"it"})');ok(js('shell.t("place_search")')=='Cerca')
 print('PASS place picker: %d checks'%count)

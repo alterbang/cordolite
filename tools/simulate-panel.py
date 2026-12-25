@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Open an interactive desktop Homebar simulator.
+"""Open an interactive desktop Cordolite simulator.
 
 It uses the same desktop stubs as render-panel.py: keys, pointer and settings
-work locally, while TV services, launching apps and restarting Homebar are
+work locally, while TV services, launching apps and restarting Cordolite are
 harmless no-ops. Close its window to stop it.
 """
 import argparse
@@ -51,7 +51,7 @@ def main():
 """
         (app_dir / "main.qml").write_text(main % (w, h))
         view = QQuickView()
-        view.setTitle("Homebar simulator — F2: HOME")
+        view.setTitle("Cordolite simulator — F2: HOME")
         view.setSource(QUrl.fromLocalFile(str(app_dir / "main.qml")))
         if view.status() != QQuickView.Ready:
             raise SystemExit("\n".join(e.toString() for e in view.errors()))

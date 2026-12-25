@@ -22,7 +22,8 @@ from PySide6.QtQuick import QQuickView
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/themes"
-FONTS = "file:///var/lib/webosbrew/rawin-launcher/current/fonts/"
+# The panel uses the TV's Museo Sans, which is LG's to ship: Inter stands in here.
+FONTS = {"file:///usr/share/fonts/MuseoSans-Medium.ttf": "Inter-Regular.ttf", "file:///usr/share/fonts/MuseoSans-Bold.ttf": "Inter-Bold.ttf"}
 APPS = [("netflix", "Netflix", "#e50914"), ("youtube.leanback.v4", "YouTube", "#ff0033"),
         ("amazon", "Prime Video", "#1a98ff"), ("org.jellyfin.webos", "Jellyfin", "#aa5cc3"),
         ("com.immich.webos", "Immich", "#4250af")]
@@ -44,16 +45,17 @@ def panel(app_dir):
     q = (ROOT / "ui/Launcher.qml").read_text()
     q = q.replace("import QtGraphicalEffects 1.0\n", "import Qt5Compat.GraphicalEffects\n")
     q = q.replace("import WebOSServices 1.0\n", "").replace("import WebOS.Global 1.0\n", 'import "WebOS.js" as WebOS\n')
-    q = q.replace(FONTS, (ROOT / "ui/fonts").as_uri() + "/")
+    for face, stand_in in FONTS.items():
+        q = q.replace(face, (ROOT / "tools/fonts" / stand_in).as_uri())
     start = q.index("    Service {\n        id: launchService")
     end = q.index("    Timer { id: launchTimeout;")
     stubs = "".join("    QtObject { id: %s; function callService(a) {} }\n" % name for name in
                     ("launchService", "catalog", "foregroundInfo", "localeService", "inputService", "updateService", "backupService", "closeAppsService"))
-    stubs += "    function loadInputs() {}\n    function updateRun(step, channel) {}\n    function backupRun(step, data) {}\n    function restartHomebar() {}\n    function modeRun(mode) {}\n"
+    stubs += "    function loadInputs() {}\n    function updateRun(step, channel) {}\n    function backupRun(step, data) {}\n    function restartCordolite() {}\n    function modeRun(mode) {}\n"
     stubs += "    function buttonLoadRun() {}\n    function buttonCaptureRun(id, fresh) {}\n    function buttonBindRun(code) {}\n    function buttonUnbindRun() {}\n"
     (app_dir / "Launcher.qml").write_text(q[:start] + stubs + q[end:])
     (app_dir / "WebOS.js").write_text(".pragma library\nvar Key_webOS_Back = 461;\nvar Key_webOS_Yellow = 405;\nvar Key_webOS_Red = 403;\n")
-    for name in ("FavouriteStore.qml", "Strings.js", "Themes.js", "About.js", "DeviceIcons.js", "DeviceIcon.qml", "CutBox.qml", "Saver.qml", "RaceSound.qml", "Race.js", "RaceMenu.qml", "RaceSay.qml", "RaceRoad.qml", "RaceTable.qml", "race.png"):
+    for name in ("FavouriteStore.qml", "Strings.js", "Themes.js", "About.js", "DeviceIcons.js", "DeviceIcon.qml", "CutBox.qml"):
         (app_dir / name).write_bytes((ROOT / "ui" / name).read_bytes())
     shutil.copytree(ROOT / "ui/input-icons", app_dir / "input-icons")
     apps = []

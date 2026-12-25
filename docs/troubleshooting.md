@@ -15,7 +15,7 @@
 ```sh
 sh /var/lib/webosbrew/rawin-launcher/diagnose.sh        # Home panel
 sh /var/lib/webosbrew/rawin-launcher-home/diagnose.sh   # overlay
-sh rawin-launcher/diagnose.sh                           # from the unpacked release
+sh cordolite/diagnose.sh                           # from the unpacked release
 ```
 
 `No such file or directory` means that this copy was installed before
@@ -27,7 +27,7 @@ find /var/lib/webosbrew -maxdepth 2 -name diagnose.sh -print
 ```
 
 Run the path it prints. If it prints nothing, unpack the current release and
-run `sh rawin-launcher/diagnose.sh` from its parent directory.
+run `sh cordolite/diagnose.sh` from its parent directory.
 
 It writes `/tmp/rawin-launcher-diagnose.txt`: the TV model, webOS and firmware
 versions, whether the screen is UHD, which variant fits (`probe.sh`, next to
@@ -38,13 +38,13 @@ the boot log (`/tmp/rawin-launcher-boot.log`: what the boot hook did, with the
 seconds since boot) and the launcher's lines from the system log. No IP addresses, serial numbers or
 accounts. Copy it to a computer with
 `ssh root@<tv-ip> cat /tmp/rawin-launcher-diagnose.txt > diagnose.txt`
-and attach it to an [issue](https://github.com/msavox/cordolo/issues).
+and attach it to an [issue](https://github.com/alterbang/cordolite/issues).
 
 `probe.sh` on its own says which variant fits and why, and changes nothing:
 `sh /var/lib/webosbrew/rawin-launcher/probe.sh` (or `…/rawin-launcher-home/probe.sh`,
-or `sh rawin-launcher/probe.sh` from the release).
+or `sh cordolite/probe.sh` from the release).
 
-## HOME opens LG's Home, not Cordolo (Home panel)
+## HOME opens LG's Home, not Cordolite (Home panel)
 
 On a webOS 4 or 5 TV with two Homes (see
 [Compatibility](compatibility.md#webos-versions)) the TV's *Home screen*
@@ -55,21 +55,21 @@ never shows. Set it to *Basic*; nothing needs to be installed again.
 
 ## With Glasshouse (overlay)
 
-Cordolo and [Glasshouse](https://github.com/rorygallagher2024/glasshouse)'s
-Home both want the HOME button. With Glasshouse's Home switched on, Cordolo
+Cordolite and [Glasshouse](https://github.com/rorygallagher2024/glasshouse)'s
+Home both want the HOME button. With Glasshouse's Home switched on, Cordolite
 leaves Home to it: no black stand-in, and from 0.15.3 the helper no longer
 switches the TV to an input when Glasshouse's Home comes up (before, it
-flashed and went to HDMI 1). HOME opens Cordolo only while Input Hook has
+flashed and went to HDMI 1). HOME opens Cordolite only while Input Hook has
 it; if HOME opens Glasshouse instead, `diagnose.sh` shows what Input Hook
 does with the key (*HOME button (Input Hook)*).
 
 ## HOME does nothing (System HOME)
 
-On webOS 10 and 11 (and the trial on 6 to 9) HOME is Cordolo's own Home. If it
+On webOS 10 and 11 (and the trial on 6 to 9) HOME is Cordolite's own Home. If it
 shows LG's Home, nothing, or a black screen:
 
 - `sh /var/lib/webosbrew/rawin-launcher-home/takeover.sh status` says whether
-  the Cordolo host is mounted ("stand-in mounted") or LG's Home is. The same
+  the Cordolite host is mounted ("stand-in mounted") or LG's Home is. The same
   folder's `diagnose.sh` shows the mode, the Home owner and the boot log.
 - **Restart the TV.** The app manager keeps what it read about Home until it
   restarts; if a switch between methods went wrong, a restart clears it.
@@ -81,20 +81,20 @@ shows LG's Home, nothing, or a black screen:
 
 ## The remote stops after holding BACK (webOS 11)
 
-On webOS 11 (tested on an LG G5), holding BACK while Cordolo is open makes
-the TV hide Cordolo by itself: a held BACK becomes the TV's EXIT key, which
-webOS 11 handles before it reaches Cordolo, even though Cordolo claims it.
-Cordolo gets no sign of it, so the remote stays with the hidden panel.
-Press HOME to get the remote back. A short BACK closes Cordolo normally;
+On webOS 11 (tested on an LG G5), holding BACK while Cordolite is open makes
+the TV hide Cordolite by itself: a held BACK becomes the TV's EXIT key, which
+webOS 11 handles before it reaches Cordolite, even though Cordolite claims it.
+Cordolite gets no sign of it, so the remote stays with the hidden panel.
+Press HOME to get the remote back. A short BACK closes Cordolite normally;
 webOS 10 is not affected.
 
 ## HOME does nothing (overlay)
 
-In the additional overlay HOME stays with LG on purpose: open Cordolo from its
+In the additional overlay HOME stays with LG on purpose: open Cordolite from its
 app tile, or from the button you chose in *Launcher settings → Remote → Remote
 button* (or mapped by hand in Input Hook or Magic Mapper to launch
 `org.rawin.launcher`). If that button does nothing, check that the mapper runs
-and reads the remote: the popup says so when Cordolo saves it. The rest of this section is for HOME via Input Hook.
+and reads the remote: the popup says so when Cordolite saves it. The rest of this section is for HOME via Input Hook.
 
 Run from a terminal, the installer asks for a press of HOME and binds the
 key Input Hook logs for it; without a press, or from the panel's updater, it
@@ -117,18 +117,18 @@ moment later, and the TV goes back to the input. A TV woken from standby
 does not boot, so this is only seen after a power cut, a `reboot` or a
 firmware update. The boot log in `diagnose.sh` shows when each step ran.
 
-With System HOME on webOS 11 there is a way to have Cordolo as Home from the
+With System HOME on webOS 11 there is a way to have Cordolite as Home from the
 start of a boot, tried on one TV: [Early Home](experiments.md#early-home-system-home-from-the-first-second-webos-11).
 
-System HOME is the same: Cordolo takes LG Home's place from its boot hook, so
+System HOME is the same: Cordolite takes LG Home's place from its boot hook, so
 until a few seconds after the hooks begin, HOME opens LG's Home. On webOS 10
 and 11 that can be a minute or more after a power cut, since the app manager
-has to be up before it reads Cordolo in: on a B4 with webOS 11 the hooks
-began 54 to 60 s into a boot and Cordolo was in place some 10 s later. The
+has to be up before it reads Cordolite in: on a B4 with webOS 11 the hooks
+began 54 to 60 s into a boot and Cordolite was in place some 10 s later. The
 hook starts the replacement at once, without waiting for the helper. If
-LG's Home is on screen at that moment (HOME was pressed early), Cordolo opens
-in its place instead of leaving the input. On webOS 6 Cordolo replaces the
-Home program once its helper has started. From then on HOME opens Cordolo,
+LG's Home is on screen at that moment (HOME was pressed early), Cordolite opens
+in its place instead of leaving the input. On webOS 6 Cordolite replaces the
+Home program once its helper has started. From then on HOME opens Cordolite,
 also after standby.
 
 ## No weather in the chip
@@ -157,14 +157,14 @@ works for any version.
 which method fits the TV and why, before anything is changed;
 `--home-panel`, `--native-home`, `--additional-overlay` and `--overlay` force one;
 `--try-native-home` tries System HOME on webOS 6 to 9 and writes
-`/tmp/homebar-native-trial.txt` to attach to an issue. What can happen on a webOS that
+`/tmp/cordolite-native-trial.txt` to attach to an issue. What can happen on a webOS that
 was never tested:
 
 - **The installer finds no variant.** It says what is missing for each: a
   Home that is not a QML app, or whose files differ too much for the patch;
   for the overlay the Homebrew Channel, Input Hook or a node older than 8.
 - **Home panel: LG's ribbon shows instead of the panel**, with a *BLUE · back
-  to Cordolo* badge in the corner. The panel failed to load; LG's Home is
+  to Cordolite* badge in the corner. The panel failed to load; LG's Home is
   still usable. `diagnose.sh` has the error lines; the overlay may work
   instead (`sh install.sh --overlay`, after `uninstall.sh`).
 - **Home panel: the panel shows but something of LG's stays in the way**

@@ -7,7 +7,6 @@ import "Strings.js" as Strings
 import "Themes.js" as Themes
 import "About.js" as About
 import "DeviceIcons.js" as DeviceIcons
-import "Race.js" as Race
 
 FocusScope {
     id: shell
@@ -303,7 +302,7 @@ FocusScope {
     signal modeDetailsScroll(int direction)
     signal launchCheckRequested()
     // Settings → Remote button (the overlay modes): what the helper says opens
-    // Homebar besides HOME, and the popup's step: "menu" (change or unpin),
+    // Cordolite besides HOME, and the popup's step: "menu" (change or unpin),
     // "first" and "second" (waiting for a press, read by the helper), "saving"
     // and "unpinning", then "done" with buttonText to read. buttonCapture
     // numbers the presses asked for: an answer to an abandoned one is dropped.
@@ -425,7 +424,7 @@ FocusScope {
     readonly property string openMark: settings.openMark
     property var openIds: []
     readonly property bool whiteKeys: mono && theme.colourKeys !== true
-    // The setting "Shade behind Homebar" off leaves the picture as it is, in
+    // The setting "Shade behind Cordolite" off leaves the picture as it is, in
     // any theme: no shade under the row and no glow.
     readonly property bool shade: settings.shade !== false
     readonly property bool glow: Themes.hasGlow(settings.theme) && shade
@@ -441,7 +440,7 @@ FocusScope {
     readonly property string chipEdge: theme.chipEdge
     readonly property string neutral: theme.neutral
     readonly property string warning: theme.warning
-    readonly property string fontName: inter.status === FontLoader.Ready ? inter.name : medium.name
+    readonly property string fontName: medium.status === FontLoader.Ready ? medium.name : "Museo Sans"
     // The layout is drawn for 1920×1080 and scaled to the panel's real size:
     // the TV's UI runs at 1280×720 on HD sets and at 1920×1080 on FHD and UHD
     // ones (the TV scales it up to the panel). u is that scale; every length
@@ -459,12 +458,7 @@ FocusScope {
     // Cut themes: one short pulse (0 to 1) each time the focus moves or the page
     // changes. The tag above the name (its line and chevrons) and the focus
     // ring's snap are drawn from it; with Animations off it is always 1.
-    // The big name's face in a cut theme (cutTitle): "michroma" (wide and
-    // squared, smaller), "chakra" (bold, angular) or "inter" (the panel's own).
-    readonly property string cutTitle: settings.cutTitle
-    readonly property string titleFont: !cut ? fontName : cutTitle === "michroma" && michroma.status === FontLoader.Ready ? michroma.name
-        : cutTitle === "chakra" && chakra.status === FontLoader.Ready ? chakra.name : fontName
-    readonly property int titleSize: !cut ? 60 : cutTitle === "michroma" ? 38 : cutTitle === "chakra" ? 50 : 52
+    readonly property int titleSize: cut ? 52 : 60
     property real cutPulse: 1
     // Cut themes: short lines that run round the screen's edge while the panel
     // is open, one lap in edgeLap ms. edgePhase is the lap's fraction (0 to 1);
@@ -683,13 +677,9 @@ FocusScope {
         // delivers hover during that transition; a held OK keeps its target.
         return moved && foreground && visible && Date.now() >= pointerBlockedUntil && !okHeld && editIndex < 0 && editSourceIndex < 0 && editActionIndex < 0;
     }
-
-    FontLoader { id: inter; source: "file:///var/lib/webosbrew/rawin-launcher/current/fonts/Inter-Regular.ttf" }
-    FontLoader { id: interBold; source: "file:///var/lib/webosbrew/rawin-launcher/current/fonts/Inter-Bold.ttf" }
+    // The TV's own face, in the two weights the panel uses; none is shipped.
     FontLoader { id: medium; source: "file:///usr/share/fonts/MuseoSans-Medium.ttf" }
-    // Cut themes: the name above the row in a squared, technical face.
-    FontLoader { id: michroma; source: "file:///var/lib/webosbrew/rawin-launcher/current/fonts/Michroma-Regular.ttf" }
-    FontLoader { id: chakra; source: "file:///var/lib/webosbrew/rawin-launcher/current/fonts/ChakraPetch-Bold.ttf" }
+    FontLoader { source: "file:///usr/share/fonts/MuseoSans-Bold.ttf" }
 
     function t(key) { return Strings.get(lang, key); }
     // Whether two lists hold the same things: the app and input lists are read
@@ -811,7 +801,7 @@ FocusScope {
         var weather = s.weather !== false;
         var groups = [
             {title: "grp_about", keys: ["about"]},
-            {title: "grp_look", keys: ["lang", "theme"].concat(cut ? ["cutTitle"] : [], ["shade", "size", "favSize", "levelRow", "monoIcons", "openMark", "motion"], Config.saver ? ["oledCare", "raceMusic"] : [])},
+            {title: "grp_look", keys: ["lang", "theme", "shade", "size", "favSize", "levelRow", "monoIcons", "openMark", "motion"]},
             // Live TV is switched with the inputs, so the row stays one list.
             {title: "grp_home", keys: ["rowOrder", "sources", "maxFavourites", "homeShortcuts"].concat(s.homeCloseApps === true && memory ? ["closeAppsMode"] : [])},
             {title: "grp_inputs", keys: ["inputText"].concat(s.title !== false ? ["inputHeading"] : []).concat(["inputOverflow", "liveInputs"])},
@@ -843,12 +833,12 @@ FocusScope {
     // One setting as the menu shows it: its name, its value's name (or an
     // action's status), and what OK does with it.
     function settingFor(key) {
-        var names = {lang: "set_language", theme: "set_theme", size: "set_size", motion: "set_motion", oledCare: "set_oled_care", raceMusic: "set_race_music", shade: "set_shade", sort: "set_sort",
+        var names = {lang: "set_language", theme: "set_theme", size: "set_size", motion: "set_motion", shade: "set_shade", sort: "set_sort",
                      showHidden: "set_hidden", exitTo: "set_exit", hours: "set_hours", title: "set_title", backup: "set_backup",
                      restore: "set_restore", update: "set_update", beta: "set_beta",
                      place: "set_place", units: "set_units", temperature: "set_temperature", about: "set_about", hints: "set_hints",
-                     mode: "set_mode", timeout: "set_timeout", restart: "set_restart_homebar",
-                     sources: "set_sources", inputText: "set_input_text", inputHeading: "set_input_heading", inputOverflow: "set_input_overflow", liveInputs: "set_live_inputs", homeShortcuts: "set_home_shortcuts", rowOrder: "set_row_order", maxFavourites: "set_max_favs", favSize: "set_fav_size", levelRow: "set_level_row", monoIcons: "set_mono_icons", openMark: "set_open_mark", cutTitle: "set_cut_title", weatherLeft: "set_weather_left",
+                     mode: "set_mode", timeout: "set_timeout", restart: "set_restart_cordolite",
+                     sources: "set_sources", inputText: "set_input_text", inputHeading: "set_input_heading", inputOverflow: "set_input_overflow", liveInputs: "set_live_inputs", homeShortcuts: "set_home_shortcuts", rowOrder: "set_row_order", maxFavourites: "set_max_favs", favSize: "set_fav_size", levelRow: "set_level_row", monoIcons: "set_mono_icons", openMark: "set_open_mark", weatherLeft: "set_weather_left",
                      closeAppsMode: "set_close_apps_mode", button: "set_button",
                      topBar: "set_topbar"};
         var item = {key: key, title: t(names[key]), action: "setting", value: ""};
@@ -921,13 +911,6 @@ FocusScope {
                     {id: "cec", title: t("val_heading_cec")}];
         } else if (key === "inputOverflow") {
             list = [{id: "ellipsis", title: t("val_input_ellipsis")}, {id: "scroll", title: t("val_input_scroll")}];
-        } else if (key === "cutTitle") {
-            // Faces' own names: not translated.
-            list = [{id: "michroma", title: "Michroma"}, {id: "chakra", title: "Chakra Petch"}, {id: "inter", title: "Inter"}];
-        } else if (key === "raceMusic") {
-            // Names of pieces: not translated.
-            for (i=0; i<raceTracks.length; i++) list.push({id: raceTracks[i], title: raceTrackName(raceTracks[i])});
-            list.push({id: "mix", title: t("val_race_mix")}, {id: "off", title: t("val_off")});
         } else if (key === "openMark") {
             list = [{id: "corner", title: t("val_open_corner")}, {id: "bar", title: t("val_open_bar")}, {id: "off", title: t("val_off")}];
         } else if (key === "monoIcons") {
@@ -953,7 +936,7 @@ FocusScope {
             list = [{id: "24", title: t("val_hours_24")}, {id: "12", title: t("val_hours_12")}];
         } else if (key === "title") {
             list = [{id: true, title: t("val_name_show")}, {id: false, title: t("val_name_hide")}];
-        } else if (key === "motion" || key === "oledCare" || key === "shade" || key === "beta" || key === "levelRow" || key === "weatherLeft" || key === "liveInputs") {
+        } else if (key === "motion" || key === "shade" || key === "beta" || key === "levelRow" || key === "weatherLeft" || key === "liveInputs") {
             list = [{id: true, title: t("val_on")}, {id: false, title: t("val_off")}];
         }
         return list;
@@ -1076,16 +1059,6 @@ FocusScope {
             theme: Themes.ids.indexOf(s.theme) >= 0 ? s.theme : "cut_volt",
             size: ["normal", "large", "larger"].indexOf(s.size) >= 0 ? s.size : "normal",
             motion: s.motion !== false,
-            // The screensaver's colours go round the whole wheel; no key keeps it on.
-            oledCare: s.oledCare !== false,
-            // The race's fastest lap, in seconds; 0: none yet.
-            raceBest: typeof s.raceBest === "number" && s.raceBest > 0 ? s.raceBest : 0,
-            // The race's ship, by its team's number (Saver.qml).
-            raceShip: [0, 1, 2, 3, 4].indexOf(s.raceShip) >= 0 ? s.raceShip : 0,
-            // The race's players, their cups and the records (Race.js).
-            raceBook: Race.valid(s.raceBook),
-            // The race's music: one piece, another at each start, or none.
-            raceMusic: raceTracks.concat(["mix", "off"]).indexOf(s.raceMusic) >= 0 ? s.raceMusic : "volt",
             // The shade and the glow behind the row; no key keeps them.
             shade: s.shade !== false,
             sort: ["lg", "az", "used"].indexOf(s.sort) >= 0 ? s.sort : "lg",
@@ -1113,7 +1086,6 @@ FocusScope {
             monoIcons: ["duo", "balanced", "white"].indexOf(s.monoIcons) >= 0 ? s.monoIcons : "off",
             // The corner unless chosen otherwise.
             openMark: ["bar", "off"].indexOf(s.openMark) >= 0 ? s.openMark : "corner",
-            cutTitle: ["michroma", "chakra", "inter"].indexOf(s.cutTitle) >= 0 ? s.cutTitle : "michroma",
             weatherLeft: s.weatherLeft === true,
             inputIcons: DeviceIcons.assignments(s.inputIcons),
             tvIcon: DeviceIcons.tvIcon(s.tvIcon).id,
@@ -1245,9 +1217,7 @@ FocusScope {
             h = {title: sourceHeading(listed), sub: listed.hidden ? t("off_row_sub") : "", color: neutral};
         } else if (currentPage === "quick") {
             var quick = quickTiles[index] || {title: ""};
-            h = {title: quickKey !== "" ? t("quick_" + quickKey) : quick.title,
-                 // The timer waits for the picture to end: said where it is set.
-                 sub: quickKey === "saver" || quick.id === "saver" ? t("quick_saver_sub") : "", color: neutral};
+            h = {title: quickKey !== "" ? t("quick_" + quickKey) : quick.title, sub: "", color: neutral};
         } else if (currentPage === "system") {
             var tool = toolList[index] || {title: ""};
             h = {title: tool.title, sub: "", color: neutral};
@@ -1454,7 +1424,7 @@ FocusScope {
         save(hiddenIds, "hidden");
         selected = Math.max(0, Math.min(selected, apps.length-1));
     }
-    // Apps Homebar never offers to uninstall: itself, the Homebrew Channel
+    // Apps Cordolite never offers to uninstall: itself, the Homebrew Channel
     // and Input Hook, which HOME needs on the overlay.
     readonly property var keepApps: ["org.rawin.launcher", "org.webosbrew.hbchannel", "org.webosbrew.inputhook"]
     // Only an app the TV marks removable and not a system app (from the LG
@@ -1666,7 +1636,7 @@ FocusScope {
     function modePopupText(id) {
         var r = modeInfo.inspection, text = t("mode_do_" + id);
         if (id === "native" && r && r.cleanup) {
-            // Only the mappers that really hold a Homebar mapping are named.
+            // Only the mappers that really hold a Cordolite mapping are named.
             var names = [], magic = false, m = r.mapped || [];
             for (var i=0; i<m.length; i++) {
                 if (names.indexOf(m[i].source) < 0) names.push(m[i].source);
@@ -1756,7 +1726,7 @@ FocusScope {
         if (!r.code) { buttonStep = "done"; buttonText = t("button_none_seen"); return; }
         if (buttonStep === "first") {
             if (reservedButtons.indexOf(r.code) >= 0) { buttonText = t("button_reserved"); captureButton("first"); return; }
-            // No mapper Homebar can write to: the code is all it can give.
+            // No mapper Cordolite can write to: the code is all it can give.
             if (!buttonInfo.mapper) { buttonStep = "done"; buttonText = Strings.format(t("button_code_only"), {button: buttonLabel(r.code, r.name)}); return; }
             buttonCode = r.code; buttonName = r.name || ""; buttonText = "";
             captureButton("second");
@@ -1814,7 +1784,7 @@ FocusScope {
         if (item.action === "update") { updateAction(); return; }
         if (item.action === "place") { loadSetupInfo(); placeOpen(); return; }
         if (item.action === "about") return;
-        if (item.action === "restart") { restartHomebar(); return; }
+        if (item.action === "restart") { restartCordolite(); return; }
         if (item.action === "button") { openButton(); return; }
         if (item.action === "backup") { backupRun("save", backupData()); return; }
         if (item.action === "restore") { if (backupInfo.saved) backupRun("load", null); return; }
@@ -1831,13 +1801,11 @@ FocusScope {
         }
         if (item.action === "closeApps") { runCloseApps(); return; }
         if (item.action === "dark") { startDark(); return; }
-        if (item.action === "saverNow" || item.action === "raceNow") { startSaver(item.action === "raceNow"); return; }
         if (item.action === "quick") { quickKey = item.id; selected = quickChosen(); return; }
         if (item.action === "quickValue") { quickSet(item.id); return; }
         if (item.action === "apps" || item.action === "system" || item.action === "inputs") {
             page = item.action; selected = 0; return;
         }
-        if (item.id === "cordolo:race") { noteLaunch(item.id); startSaver(true); return; }
         // "tv" is the saved rail identity, not LG's application id. Resolve
         // it here so both the Home panel and overlay launch the real app.
         var launchId = item.kind === "tv" ? "com.webos.app.livetv" : item.type === "usb" ? usbApp() : item.id;
@@ -2002,7 +1970,7 @@ FocusScope {
         noteActivity();
         // Dark screen takes every key; the release ends it, so that no half of
         // the press reaches the app underneath. HOME goes on to its own line.
-        if (dark && !isHomeKey(event.key)) { event.accepted = true; if (!event.isAutoRepeat && !isPointerKey(event.key)) raceKey(event.key, true); return; }
+        if (dark && !isHomeKey(event.key)) { event.accepted = true; return; }
         if (isExit(event.key)) { event.accepted = true; return; }
         if (isHomeKey(event.key)) {
             event.accepted = true;
@@ -2096,7 +2064,7 @@ FocusScope {
     Keys.onReleased: {
         // Not the tail of the press that started it: an infrared remote sends
         // a held OK as several quick presses.
-        if (dark && !isHomeKey(event.key)) { event.accepted = true; if (!event.isAutoRepeat && !isPointerKey(event.key) && !raceKey(event.key, false) && Date.now() - darkSince > 500) endDark("key " + event.key); return; }
+        if (dark && !isHomeKey(event.key)) { event.accepted = true; if (!event.isAutoRepeat && !isPointerKey(event.key) && Date.now() - darkSince > 500) endDark("key " + event.key); return; }
         if (isExit(event.key)) { event.accepted = true; if (!event.isAutoRepeat && foreground) closeHome("back"); return; }
         if (modeKeyHeld === event.key) { event.accepted = true; if (!event.isAutoRepeat) modeKeyHeld = 0; return; }
         if (isHomeKey(event.key)) { event.accepted = true; return; }
@@ -2205,7 +2173,7 @@ FocusScope {
         };
         xhr.open("POST", "http://127.0.0.1:8898" + pathname);
         xhr.setRequestHeader("Content-Type", "application/json");
-        xhr.setRequestHeader("X-Homebar", "1");
+        xhr.setRequestHeader("X-Cordolite", "1");
         xhr.send(JSON.stringify(body));
     }
     // The weather place chosen on the TV, without a phone: a grid of letters
@@ -2504,7 +2472,7 @@ FocusScope {
     }
     // Free up memory: the apps running in the background are closed one by
     // one, those with a launch point (closeIds), never the one on screen,
-    // Homebar's helpers or LG's own. LG's closeAllApps closed LG Home with
+    // Cordolite's helpers or LG's own. LG's closeAllApps closed LG Home with
     // them, and the screen went black for a moment.
     QtObject {
         id: closeAppsService
@@ -2664,8 +2632,8 @@ FocusScope {
     function buttonBindRun(code) {}
     function buttonUnbindRun() {}
     // Home-panel variant: apply.sh restarts only LG Home, which hosts the
-    // panel. The launch after it brings the freshly loaded Homebar back.
-    function restartHomebar() {
+    // panel. The launch after it brings the freshly loaded Cordolite back.
+    function restartCordolite() {
         restartService.callService({command: "sh /var/lib/webosbrew/rawin-launcher/apply.sh --restart"});
     }
     Service {
@@ -2697,7 +2665,7 @@ FocusScope {
     Timer { id: launchTimeout; interval: 8000; onTriggered: { launching=false; message=t("err_slow"); } }
 
     // Which running apps Free up memory closes: the apps a user opened (in
-    // the app list), except the one on screen and Homebar's own; LG's inputs,
+    // the app list), except the one on screen and Cordolite's own; LG's inputs,
     // Home and settings are never in that list as apps to close.
     function closeIds(running, onScreen) {
         var known = {}, out = [], i;
@@ -2744,11 +2712,6 @@ FocusScope {
         var out = [], i, item = null;
         if (key === "") {
             out.push({id: "dark", action: "dark", title: t("dark_title"), sub: "", on: false});
-            // The screensaver without waiting for its timer, and its race.
-            if (Config.saver === true) {
-                out.push({id: "saverNow", action: "saverNow", title: t("quick_saverNow"), sub: "", on: false});
-                out.push({id: "raceNow", action: "raceNow", title: "Cordolo Race", image: "race.png", sub: "", on: false});
-            }
             for (i=0; i<list.length; i++)
                 out.push({id: list[i].key, action: "quick", title: t("quick_" + list[i].key), sub: quickLabel(list[i], list[i].value), on: false});
             return out;
@@ -2774,7 +2737,7 @@ FocusScope {
     }
     // LG's ids as people read them; one not known here is spelled out.
     function quickLabel(item, id) {
-        if (item.key === "sleepTimer" || item.key === "saver") return id === "off" ? t("quick_off") : /^\d+$/.test(id) ? Strings.format(t("quick_minutes"), {n: id}) : quickSpelled(id);
+        if (item.key === "sleepTimer") return id === "off" ? t("quick_off") : /^\d+$/.test(id) ? Strings.format(t("quick_minutes"), {n: id}) : quickSpelled(id);
         if (item.key === "soundOutput") {
             var both = /^tv_speaker_(.+)$/.exec(id);
             if (both) return t("snd_tv") + " + " + quickLabel(item, both[1]);
@@ -2849,84 +2812,20 @@ FocusScope {
     }
 
     // Dark screen: the whole screen black, over whatever app is on, whose sound
-    // goes on. It is Cordolo's own drawing, not the TV's screen-off call, so an
+    // goes on. It is Cordolite's own drawing, not the TV's screen-off call, so an
     // app that refuses that one cannot refuse this; an OLED's pixels are off
     // where it is black. Any button or click ends it and closes the panel, so
     // the picture comes back and not the bar. HOME closes the panel as ever.
     property bool dark: false
     property real darkSince: 0
-    // The screensaver (Saver.qml): Dark screen with the race in place of the
-    // black, so it ends the same way, and by moving the pointer too. Started by
-    // the helper's timer (the window's saver launch), set in the quick panel.
-    property bool saverOn: false
     // Set by a window that is still mapped but has lost the remote: nobody sees
     // it, so it need not draw.
     property bool covered: false
-    // How it runs, for the panel log: frames a second, over its first half minute.
-    property string saverRate: ""
-    // now: the race's menu, for the race opened by its name.
-    property bool raceNow: false
-    function startSaver(now) {
-        pickRaceTrack(); raceNow = now === true; saverOn = true; startDark();
-    }
     // The TV tells apps of its pointer coming and going as if a key had been
     // pressed, also when the remote only trembles on a table. Nobody pressed
-    // anything: neither the dark screen nor the race ends by it.
+    // anything: the dark screen does not end by it.
     function isPointerKey(key) { return key !== undefined && (key === WebOS.Key_webOS_CursorShow || key === WebOS.Key_webOS_CursorHide); }
     property string darkNote: ""        // what ended the dark screen, for the panel log
-    onDarkChanged: if (!dark) saverOn = false
-    onSaverOnChanged: { rater.count = 0; saverRate = saverOn ? "on" : "off"; }
-    // Driving the screensaver's race: OK takes the wheel, then it is the turbo;
-    // left and right steer where the remote has no sensors. True for a key the
-    // race keeps; any other ends the screensaver.
-    readonly property bool racing: race.item !== null && race.item.playing
-    readonly property bool raceOpen: race.item !== null && race.item.engaged    // its menus too
-    readonly property var gameMenu: raceMenus.item
-    readonly property bool raceMenu: gameMenu !== null && gameMenu.open
-    // The helper turns the remote's sensors on (the race asks) and off, and
-    // quiets the picture's own sound meanwhile; it says where the race's are.
-    property string raceSounds: ""
-    onRacingChanged: if (!racing && typeof shell.http === "function") shell.http("/tilt?off")
-    onRaceOpenChanged: { if (raceOpen) askSounds(); else if (typeof shell.http === "function") shell.http("/race?off"); }
-    function askSounds() { if (typeof shell.http === "function") shell.http("/race?on", function(r) { raceSounds = r.sounds ? "file://" + r.sounds : ""; }); }
-    // The helper gives the picture its sound back unless asked again.
-    Timer { interval: 50000; repeat: true; running: shell.raceOpen; onTriggered: shell.askSounds() }
-    // Its pieces of music, as the helper names the files (sounds.js, tracks.js).
-    readonly property var raceTracks: ["volt", "piston", "hyperion", "afterburn"]
-    property string raceTrack: "volt"
-    function raceTrackName(id) { return id.charAt(0).toUpperCase() + id.slice(1); }
-    function pickRaceTrack() {
-        var want = settings.raceMusic, at = raceTracks.indexOf(raceTrack);
-        raceTrack = want !== "mix" ? want : raceTracks[(at + 1 + Math.floor(Math.random()*(raceTracks.length - 1))) % raceTracks.length];
-    }
-    // Up and down while driving: the next piece, kept as the setting.
-    function turnRaceTrack(step) {
-        var at = raceTracks.indexOf(raceTrack), n = raceTracks.length;
-        raceTrack = raceTracks[at < 0 ? 0 : (at + step + n) % n];
-        setSetting("raceMusic", raceTrack);
-        race.item.tell("\u266a " + raceTrackName(raceTrack));
-    }
-    function raceKey(key, down) {
-        if (!saverOn || !race.item) return false;
-        var side = key === Qt.Key_Left ? -1 : key === Qt.Key_Right ? 1 : 0;
-        // The game: its menu has every key; in a race BACK is the pause. BACK counts
-        // when let go, or what it leads to would get the rest of it.
-        if (raceMenu) {
-            if (isBack(key)) { if (!down) raceMenus.item.key(0, 0, false, true); }
-            else if (down && Date.now() - darkSince > 500) raceMenus.item.key(key === Qt.Key_Up ? -1 : key === Qt.Key_Down ? 1 : 0, side, isOk(key), false);
-            return side !== 0 || isOk(key) || isBack(key) || key === Qt.Key_Up || key === Qt.Key_Down;
-        }
-        if (racing && race.item.mode !== "" && isBack(key)) { if (!down) race.item.pause(); return true; }
-        if (isOk(key)) { if (!down || racing || Date.now() - darkSince > 500) race.item.press(down); return true; }
-        // The teams: left and right, then OK; the music: up and down. Any other key leaves, as ever.
-        if (race.item.choosing && side !== 0) { if (down) race.item.turnShip(side); return true; }
-        if (race.item.choosing && (key === Qt.Key_Up || key === Qt.Key_Down)) { if (down) { race.item.choseAt = race.item.now; turnRaceTrack(key === Qt.Key_Up ? -1 : 1); } return true; }
-        if (!racing) return false;
-        if (side !== 0) race.item.arrows = down ? side : 0;
-        if (side !== 0) race.item.busyAt = race.item.now;
-        if (down && (key === Qt.Key_Up || key === Qt.Key_Down)) { race.item.busyAt = race.item.now; turnRaceTrack(key === Qt.Key_Up ? -1 : 1); }
-        return side !== 0 || key === Qt.Key_Up || key === Qt.Key_Down;
-    }
     function startDark() { darkSince = Date.now(); dark = true; }
     function endDark(why) { if (dark && foreground) { darkNote = why + " after " + Math.round((Date.now() - darkSince)/1000) + " s"; closeHome("back"); } }
 
@@ -2977,7 +2876,7 @@ FocusScope {
         anchors.fill: parent
         opacity: shell.foreground ? 1 : 0
         // Out of Dark screen only the black fades, not the bar under it.
-        visible: !shell.dark || (shell.foreground && !shell.saverOn)
+        visible: !shell.dark || shell.foreground
         onOpacityChanged: if (opacity === 0) shell.dark = false
         property real lift: shell.foreground ? 0 : shell.px(24)
         transform: Translate { y: panel.lift }
@@ -2990,7 +2889,7 @@ FocusScope {
         Rectangle {
             id: scrim
             objectName: "scrim"
-            // Off with "Shade behind Homebar", except under the settings
+            // Off with "Shade behind Cordolite", except under the settings
             // menu: its text over a bright picture would not be readable.
             visible: shell.shade || shell.page === "settings"
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
@@ -3025,7 +2924,7 @@ FocusScope {
             }
         }
 
-        // A click with the pointer where there is no tile closes Homebar, on
+        // A click with the pointer where there is no tile closes Cordolite, on
         // every page but the settings menu, as LG's own input list closes on
         // a click above it. Under everything else, so a tile, pill or button
         // takes its own clicks; not while a tile is edited or a popup is up.
@@ -3159,10 +3058,10 @@ FocusScope {
             Row {
                 objectName: "cutTag"
                 visible: shell.cut && shell.showTitle && shell.placesCount > 0
-                y: shell.px(160) - shell.pt(shell.titleSize) - shell.px(shell.cutTitle === "michroma" ? 34 : 30); spacing: shell.px(14)
+                y: shell.px(160) - shell.pt(shell.titleSize) - shell.px(30); spacing: shell.px(14)
                 Text {
                     text: shell.two(Math.min(shell.selected + 1, shell.placesCount)) + " / " + shell.two(shell.placesCount)
-                    font.family: shell.titleFont; font.bold: shell.cutTitle !== "michroma"; font.pixelSize: shell.pt(shell.cutTitle === "michroma" ? 13 : 17); font.letterSpacing: 2.5*shell.u; color: shell.theme.ring
+                    font.family: shell.fontName; font.bold: true; font.pixelSize: shell.pt(17); font.letterSpacing: 2.5*shell.u; color: shell.theme.ring
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Row {
@@ -3186,7 +3085,7 @@ FocusScope {
                 width: parent.width; anchors.baseline: heroBase.top
                 visible: shell.showTitle
                 text: shell.cut ? shell.hero.title.toUpperCase() : shell.hero.title; elide: Text.ElideRight
-                font.family: shell.titleFont; font.bold: !shell.cut || shell.cutTitle !== "michroma"; font.pixelSize: shell.pt(shell.titleSize); font.letterSpacing: (shell.cut ? (shell.cutTitle === "michroma" ? 1 : 3) : -1.8)*shell.u; color: shell.theme.heading; style: Text.Raised; styleColor: shell.theme.headingShadow
+                font.family: shell.fontName; font.bold: true; font.pixelSize: shell.pt(shell.titleSize); font.letterSpacing: (shell.cut ? 3 : -1.8)*shell.u; color: shell.theme.heading; style: Text.Raised; styleColor: shell.theme.headingShadow
             }
             Text {
                 y: shell.px(174); width: parent.width; elide: Text.ElideRight
@@ -4123,8 +4022,7 @@ FocusScope {
                     objectName: "quickTile" + index
                     readonly property bool chosen: shell.selected === index
                     readonly property bool two: modelData.sub !== ""
-                    readonly property string image: modelData.image || ""      // an icon in place of the name, which the heading says
-                    width: image !== "" ? height : Math.max(shell.px(84), quickText.width + shell.px(48)); height: shell.quickHeight
+                    width: Math.max(shell.px(84), quickText.width + shell.px(48)); height: shell.quickHeight
                     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                     z: chosen ? 2 : 0
                     scale: chosen ? (shell.pressing ? 1.02 : 1.06) : 1
@@ -4139,21 +4037,8 @@ FocusScope {
                         color: quickCell.chosen ? shell.theme.focus : shell.chip
                         edge: quickCell.chosen ? 0 : shell.px(2); edgeColor: shell.chipEdge
                     }
-                    // Cut as the tile is, inside its edge: the theme's corners stay whole.
-                    Item {
-                        id: quickPicture
-                        objectName: "quickPicture"
-                        visible: quickCell.image !== ""
-                        readonly property int edge: shell.px(quickCell.chosen ? 4 : 2)
-                        anchors.fill: parent; anchors.margins: edge
-                        Image { id: quickImage; anchors.fill: parent; visible: false; source: quickCell.image; sourceSize.width: 2*shell.quickHeight; sourceSize.height: 2*shell.quickHeight; smooth: true; mipmap: true }
-                        CutBox { id: quickCut; built: shell.cut && quickCell.image !== ""; anchors.fill: parent; visible: false; color: "#ffffff"; cut: Math.round(quickCell.height*0.24 - quickPicture.edge*0.586) }
-                        Rectangle { id: quickRound; anchors.fill: parent; visible: false; radius: shell.px(18) - quickPicture.edge }
-                        OpacityMask { anchors.fill: parent; source: quickImage; maskSource: shell.cut ? quickCut : quickRound; visible: quickCell.image !== "" && quickImage.status === Image.Ready }
-                    }
                     Column {
                         id: quickText
-                        visible: quickCell.image === ""
                         anchors.centerIn: parent; spacing: shell.px(2)
                         Text {
                             visible: quickCell.two; anchors.horizontalCenter: parent.horizontalCenter
@@ -4189,7 +4074,7 @@ FocusScope {
         Text {
             visible: page === "system"
             anchors.right: parent.right; anchors.rightMargin: shell.margin; y: shell.height-shell.px(43)
-            text: "Cordolo " + Config.version + (Config.webos ? " · webOS " + Config.webos : "") + (Config.platform ? " · " + Config.platform : "")
+            text: "Cordolite " + Config.version + (Config.webos ? " · webOS " + Config.webos : "") + (Config.platform ? " · " + Config.platform : "")
             font.family: shell.fontName; font.pixelSize: shell.pt(14); color: shell.theme.version
         }
 
@@ -4233,7 +4118,7 @@ FocusScope {
                 }
                 Text {
                     anchors.right: parent.right; anchors.rightMargin: menu.pad; y: shell.px(30) + Math.round(shell.pt(34)*1.3) - shell.pt(14) - shell.px(6)
-                    text: "Cordolo " + Config.version + (Config.webos ? " · webOS " + Config.webos : "") + (Config.platform ? " · " + Config.platform : "")
+                    text: "Cordolite " + Config.version + (Config.webos ? " · webOS " + Config.webos : "") + (Config.platform ? " · " + Config.platform : "")
                     font.family: shell.fontName; font.pixelSize: shell.pt(14); color: shell.ink3
                 }
                 Rectangle { x: menu.pad; y: menu.listTop - shell.px(14); width: parent.width - 2*menu.pad; height: 1; color: shell.chipEdge }
@@ -5005,7 +4890,7 @@ FocusScope {
         z: 1000; color: "#000000"
         visible: opacity > 0; opacity: shell.dark ? (shell.foreground ? 1 : panel.opacity) : 0
         // Only on the way in: a panel opened again starts without it at once.
-        Behavior on opacity { enabled: shell.dark && shell.foreground && !shell.saverOn; NumberAnimation { duration: shell.dur(260) } }
+        Behavior on opacity { enabled: shell.dark && shell.foreground; NumberAnimation { duration: shell.dur(260) } }
         Text {
             id: darkHint
             objectName: "darkHint"
@@ -5013,66 +4898,8 @@ FocusScope {
             text: shell.t("dark_hint"); font.family: shell.fontName; font.pixelSize: shell.pt(24); color: "#8a8a8a"
             opacity: 0
         }
-        Loader {
-            id: race
-            anchors.fill: parent
-            active: shell.saverOn
-            source: active ? "Saver.qml" : ""
-            onLoaded: {
-                var own = {cut_volt: "#7C8798", cut_ice: "#3F63D8", cut_flare: "#A98F7C"}[shell.settings.theme], a = Qt.darker(shell.theme.focus, 1);
-                // The theme's accent, bright enough to be seen as a line on black.
-                item.accent = Qt.hsva(Math.max(0, a.hsvHue), a.hsvSaturation, Math.max(0.9, a.hsvValue), 1);
-                item.second = own || "#7C8798";
-                // The theme's own face, as its big names have it.
-                item.fontName = Qt.binding(function() { return shell.titleFont; });
-                item.wideFace = Qt.binding(function() { return shell.cut && shell.titleFont !== shell.fontName && shell.cutTitle === "michroma"; });
-                item.capitals = shell.cut;
-                item.source = typeof shell.helper === "string" ? shell.helper + "/tilt" : "";
-                item.sounds = Qt.binding(function() { return shell.raceSounds; });
-                item.track = Qt.binding(function() { return shell.raceTrack; });
-                item.playHint = shell.t("race_play"); 
-                item.controls = Qt.binding(function() {
-                    var armed = item && (item.menuOn || item.mode === "race"), game = item && (item.menuOn || item.mode !== "");
-                    return [[shell.t("race_key_tilt") + " / \u25c0 \u25b6", shell.t("race_do_steer")], [shell.t("race_key_hold"), "Turbo"]].concat(armed ? [["OK", Race.word("fire", shell.lang)]] : [], [
-                            ["\u25b2 \u25bc", shell.t("race_do_music") + ": " + (shell.raceTrack === "off" ? shell.t("val_off") : shell.raceTrackName(shell.raceTrack))],
-                            [shell.t("race_key_back"), game ? Race.word("pause", shell.lang) : shell.t("race_do_leave")]]);
-                });
-                item.ship = shell.settings.raceShip;
-                item.barNames = [shell.t("race_speed"), shell.t("race_grip"), "Turbo", shell.t("race_armour")]; item.chooseHint = shell.t("race_choose");
-                item.chosen.connect(function(n) { setSetting("raceShip", n); });
-                item.best = shell.settings.raceBest;
-                item.lapped.connect(function(s) { if (!(item.best > 0) || s < item.best) { item.best = s; setSetting("raceBest", Math.round(s*100)/100); } });
-                item.care = Qt.binding(function() { return shell.settings.oledCare !== false; });
-                item.clock = Qt.binding(function() { return shell.clock; });
-                item.day = Qt.binding(function() { return shell.nowTime.toLocaleDateString(Qt.locale(shell.lang === "pt_br" ? "pt_BR" : shell.lang), "dddd d MMMM"); });
-            }
-        }
-        // The game's menus and instruments, over the race.
-        Loader {
-            id: raceMenus
-            anchors.fill: parent
-            active: shell.saverOn && shell.raceNow && race.item !== null
-            source: active ? "RaceMenu.qml" : ""
-            onLoaded: {
-                item.lang = Qt.binding(function() { return shell.lang; });
-                item.musicName = Qt.binding(function() { return shell.raceTrack === "off" ? shell.t("val_off") : shell.raceTrackName(shell.raceTrack); });
-                item.book = shell.settings.raceBook;
-                item.kept.connect(function(b) { setSetting("raceBook", b); });
-                item.music.connect(function(step) { turnRaceTrack(step); });
-                item.raced.connect(function(piece) { if (shell.settings.raceMusic === "mix") shell.raceTrack = piece; });
-                item.quitted.connect(function() { endDark("race menu"); });
-                item.game = race.item;
-                item.start();
-            }
-        }
-        Timer {
-            id: rater
-            property int count: 0
-            interval: 5000; repeat: true; running: shell.saverOn && count < 6
-            onTriggered: if (race.item) { count++; shell.saverRate = count + ": " + (race.item.frames/5).toFixed(1) + " a second, " + race.item.late + " late, screen " + Math.round(1/race.item.period) + " Hz"; race.item.frames = 0; race.item.late = 0; }
-        }
         SequentialAnimation {
-            running: shell.dark && !shell.saverOn
+            running: shell.dark
             PropertyAction { target: darkHint; property: "opacity"; value: 1 }
             PauseAnimation { duration: 2500 }
             NumberAnimation { target: darkHint; property: "opacity"; to: 0; duration: shell.dur(600) }
@@ -5080,12 +4907,8 @@ FocusScope {
         MouseArea {
             anchors.fill: parent; enabled: shell.dark; hoverEnabled: true; cursorShape: Qt.BlankCursor
             acceptedButtons: Qt.AllButtons
-            // On the screensaver the pointer's button is OK: it takes the wheel.
-            onClicked: if (!shell.saverOn && Date.now() - shell.darkSince > 500) shell.endDark("click")
-            onPressed: if (shell.saverOn) shell.raceKey(Qt.Key_Return, true)
-            onReleased: if (shell.saverOn) shell.raceKey(Qt.Key_Return, false)
-            onCanceled: if (shell.saverOn) shell.raceKey(Qt.Key_Return, false)
-            onWheel: { wheel.accepted = true; if (shell.raceMenu && wheel.angleDelta.y !== 0) raceMenus.item.key(wheel.angleDelta.y > 0 ? -1 : 1, 0, false, false); }
+            onClicked: if (Date.now() - shell.darkSince > 500) shell.endDark("click")
+            onWheel: wheel.accepted = true
         }
     }
 }

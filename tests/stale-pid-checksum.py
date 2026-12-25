@@ -33,8 +33,8 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # update.sh download
     bin_ = tmp / 'bin'; bin_.mkdir()
-    pkg = tmp / 'pkg'; (pkg / 'rawin-launcher').mkdir(parents=True); (pkg / 'rawin-launcher/VERSION').write_text('9.9.9\n')
-    tgz = tmp / 'asset.tar.gz'; subprocess.run(['tar', 'czf', str(tgz), '-C', str(pkg), 'rawin-launcher'], check=True)
+    pkg = tmp / 'pkg'; (pkg / 'cordolite').mkdir(parents=True); (pkg / 'cordolite/VERSION').write_text('9.9.9\n')
+    tgz = tmp / 'asset.tar.gz'; subprocess.run(['tar', 'czf', str(tgz), '-C', str(pkg), 'cordolite'], check=True)
     good = hashlib.sha256(tgz.read_bytes()).hexdigest()
     (bin_ / 'curl').write_text('#!/bin/sh\ncat "%s"\n' % tgz); (bin_ / 'sha256sum').write_text('#!/bin/sh\nshasum -a 256 "$@"\n')
     for f in bin_.iterdir(): f.chmod(f.stat().st_mode | stat.S_IEXEC)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# rawin-launcher updater, started from the panel (System → Launcher settings →
+# Cordolite updater, started from the panel (System → Launcher settings →
 # Updates): as root through the Homebrew Channel's exec for the Home panel,
 # by the helper for the overlay. The installer puts it next to the installed
 # launcher, with the VERSION file. Each step prints one line of JSON.
@@ -7,8 +7,8 @@
 #   update.sh download             fetch the checked release, verify its SHA-256, unpack it
 #   update.sh install              run its install.sh in the background
 #   update.sh status               how that install is going: running, done or failed
-REPO=msavox/cordolo
-ASSET=rawin-launcher.tar.gz
+REPO=alterbang/cordolite
+ASSET=cordolite.tar.gz
 WORK=/tmp/rawin-launcher-update
 HERE=$(cd "$(dirname "$0")" && pwd)
 
@@ -77,12 +77,12 @@ download() {
     fi
     mkdir "$WORK/pkg"
     tar xzf "$WORK/$ASSET" -C "$WORK/pkg" 2>/dev/null || fail "the archive is damaged"
-    [ "$(cat "$WORK/pkg/rawin-launcher/VERSION" 2>/dev/null)" = "$version" ] || fail "the archive holds another version"
+    [ "$(cat "$WORK/pkg/cordolite/VERSION" 2>/dev/null)" = "$version" ] || fail "the archive holds another version"
     printf '{"ok":true,"version":"%s"}\n' "$version"
 }
 
 install() {
-    pkg=$WORK/pkg/rawin-launcher
+    pkg=$WORK/pkg/cordolite
     [ -f "$pkg/install.sh" ] || fail "download the update first"
     # Keep the variant and its options: the overlay leaves a marker when LG's
     # Home was kept. Afterwards the launcher is opened again: for the Home

@@ -34,11 +34,11 @@ def main():
         (app_dir + "index.html", (ROOT / "webos10/home-stub/index.html").read_bytes()),
         (app_dir + "icon.png", (ROOT / "ui/icon.png").read_bytes()),
         ("usr/palm/packages/%s/packageinfo.json" % HOME, json.dumps(
-            {"id": HOME, "version": VERSION, "vendor": "rawin", "app": HOME,
+            {"id": HOME, "version": VERSION, "vendor": "alterbang", "app": HOME,
              "loc_name": "Home", "package_format_version": 2}, indent=1).encode()),
     ]
     control = ("Package: %s\nVersion: %s\nSection: misc\nPriority: optional\nArchitecture: all\n"
-               "Maintainer: rawinek\nDescription: Homebar's LG Home stand-in as a package (experiment)\n"
+               "Maintainer: alterbang\nDescription: Cordolite's LG Home stand-in as a package (experiment)\n"
                % (HOME, VERSION)).encode()
     ipk = ar([("debian-binary", b"2.0\n"), ("control.tar.gz", tgz([("control", control)])), ("data.tar.gz", tgz(files))])
     out = ROOT / "dist/home-override"

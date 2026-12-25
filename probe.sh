@@ -1,5 +1,5 @@
 #!/bin/sh
-# Homebar: which variant fits this TV, and why. Changes nothing. Run on the
+# Cordolite: which variant fits this TV, and why. Changes nothing. Run on the
 # TV as root:
 #   sh probe.sh            the report for both variants (what install.sh --probe shows)
 #   sh probe.sh panel      exit 0 when the Home panel fits; the reasons on stdout
@@ -77,7 +77,7 @@ overlay_fits() {
         integration=$HERE/webos10/integration.js
         [ -f "$integration" ] || integration=$HERE/integration.js
         [ -d "$APPS/org.webosbrew.inputhook" ] || { [ -f "$integration" ] && node "$integration" legacy-mapper >/dev/null 2>&1; } ||
-            { overlay_why="Input Hook is required for the overlay. Install and open 'Input Hook' from the Homebrew Channel, then run this installer again; it sends the HOME button to Homebar"; return 1; }
+            { overlay_why="Input Hook is required for the overlay. Install and open 'Input Hook' from the Homebrew Channel, then run this installer again; it sends the HOME button to Cordolite"; return 1; }
     fi
     command -v node >/dev/null || { overlay_why="node is missing on this TV"; return 1; }
     node -e 'process.exit(parseInt(process.versions.node, 10) >= 8 ? 0 : 1)' 2>/dev/null ||

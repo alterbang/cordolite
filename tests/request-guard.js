@@ -8,7 +8,7 @@ assert(guard.hostOk(req('127.0.0.1:8899'), 8899) && guard.hostOk(req('localhost:
 for (const bad of ['evil.example', 'evil.example:8899', '127.0.0.1', '127.0.0.1:8898', '192.168.0.5:8899', '127.0.0.1:8899.evil.example', ''])
   assert(!guard.hostOk(req(bad), 8899), bad);
 assert(!guard.hostOk(req(undefined), 8899) && !guard.hostOk({}, 8899));
-assert(guard.marked(req('x', { 'x-homebar': '1' })) && !guard.marked(req('x', { 'x-homebar': '0' })) && !guard.marked(req('x')));
+assert(guard.marked(req('x', { 'x-cordolite': '1' })) && !guard.marked(req('x', { 'x-cordolite': '0' })) && !guard.marked(req('x')));
 
 // The helper's own rule, taken from its source.
 const source = fs.readFileSync(path.join(__dirname, '../webos10/helper/service.js'), 'utf8');
@@ -22,7 +22,7 @@ for (const p of ['/ping', '/apps', '/inputs', '/home', '/foreground', '/state', 
 const handler = source.slice(source.indexOf('const server = http.createServer'));
 assert(handler.indexOf('guard.hostOk') > 0 && handler.indexOf('guard.hostOk') < handler.indexOf("url.pathname === '/ping'"), 'host check comes before every route');
 assert(handler.indexOf('guard.marked') < handler.indexOf("url.pathname === '/ping'"), 'header check comes before every route');
-assert(/setRequestHeader\("X-Homebar", "1"\)/.test(fs.readFileSync(path.join(__dirname, '../webos10/panel-bridge.qml'), 'utf8')));
+assert(/setRequestHeader\("X-Cordolite", "1"\)/.test(fs.readFileSync(path.join(__dirname, '../webos10/panel-bridge.qml'), 'utf8')));
 
 // The setup server for real, on its port, with a folder that is not there.
 const setup = require('../shared/setup');
@@ -35,7 +35,7 @@ function call(method, p, headers, body) {
   });
 }
 (async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'homebar-setup-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cordolite-setup-'));
   const server = setup.start(path.join(dir, 'missing'));
   await new Promise((r) => setTimeout(r, 400));
   const own = { Host: '127.0.0.1:' + setup.PORT };

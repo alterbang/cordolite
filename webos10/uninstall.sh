@@ -5,7 +5,7 @@ BASE=/var/lib/webosbrew/rawin-launcher-home
 KEYS=/home/root/.config/lginputhook/keybinds.json
 
 if [ -d "$BASE/mode-switch-lock" ]; then sh "$BASE/mode-switch.sh" settle || exit 1; fi
-# Early Home: the app manager started with Cordolo's copy as Home and reads
+# Early Home: the app manager started with Cordolite's copy as Home and reads
 # Home again only at its next start. The copy is turned off here; LG's Home
 # is there to give back after a restart, so nothing else is removed yet.
 if [ -f "$BASE/early-home.sh" ]; then
@@ -58,7 +58,7 @@ kill $PID 2>/dev/null
 # Still there after a minute: the app installer did not remove it. The
 # launcher's folder stays too, with this script, so it can be run again.
 if [ -f "$APPDIR/appinfo.json" ]; then
-    echo "The Homebar app could not be removed; run this again (or remove it from the TV's app list)" >&2; exit 1
+    echo "The Cordolite app could not be removed; run this again (or remove it from the TV's app list)" >&2; exit 1
 fi
 rm -rf "$APPDIR"
 rm -rf "$BASE" /var/lib/webosbrew/rawin-launcher-last-input /var/lib/webosbrew/rawin-launcher-settings.json

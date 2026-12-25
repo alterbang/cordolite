@@ -2,10 +2,10 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
 const source=fs.readFileSync('webos10/helper/service.js','utf8');
 const functions=source.slice(source.indexOf('function sameFile('),source.indexOf('const ICON_ROOTS'));
 const route=source.slice(source.indexOf("    if (url.pathname === '/home')"),source.indexOf("    if (url.pathname === '/foreground')"));
-// exe: the webOS 6 way, Homebar's script mounted over LG Home's program while
+// exe: the webOS 6 way, Cordolite's script mounted over LG Home's program while
 // Home's folder stays LG's; only counted for a configured System HOME.
 // early: early Home's copy is there (early-home.sh), so the app manager has had
-// Cordolo as Home since it started, before anything is mounted.
+// Cordolite as Home since it started, before anything is mounted.
 for(const [configured,mounted,foreign,exe,early] of [[false,false,false,false],[true,true,false,false],[true,false,true,false],[true,true,true,false],
                                             [true,false,false,true],[true,false,true,true],[false,false,false,true],[true,false,false,false],
                                             [true,false,false,false,true],[false,false,false,false,true],[true,false,true,false,true]]){

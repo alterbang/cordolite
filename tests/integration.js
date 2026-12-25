@@ -3,7 +3,7 @@ const Integration=require('../webos10/integration');
 const BASE='/var/lib/webosbrew/rawin-launcher-home',IH='/home/root/.config/lginputhook/keybinds.json',MM='/home/root/magic_mapper.py',CFG='/home/root/magic_mapper_config.json';
 const own={function:'launch_app',inputs:{app_id:'org.rawin.launcher'}};
 function fixture(){
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'homebar-integration-'));const real=p=>typeof p==='number'?p:path.join(dir,p);
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cordolite-integration-'));const real=p=>typeof p==='number'?p:path.join(dir,p);
  const mapped={};for(const method of ['statSync','existsSync','readFileSync','readdirSync','unlinkSync','openSync'])mapped[method]=function(p,...args){return fs[method](real(p),...args);};
  for(const method of ['writeFileSync','fsyncSync','closeSync'])mapped[method]=function(p,...args){return fs[method](real(p),...args);};
  mapped.realpathSync=p=>fs.realpathSync(real(p)).slice(fs.realpathSync(dir).length);
@@ -109,7 +109,7 @@ check(f=>{f.put(IH,{'773':ihLaunch,'399':ihLaunch});f.put('/tmp/inputhook','');f
  f.integration.bindButton(400);f.integration.restore('overlay',BASE+'/restore3');assert(!f.json(IH)['399']&&f.json(IH)['400'],'one button after a change');});
 check(f=>{f.put(IH,{});const r=f.integration.bindButton(399);assert.strictEqual(r.active,false,'Input Hook not running is reported');});
 // System HOME configured and nothing mounted: reported as missing, unless early
-// Home's copy is there (the app manager has had Cordolo as Home since its start).
+// Home's copy is there (the app manager has had Cordolite as Home since its start).
 check(f=>{f.put(BASE+'/native-home','');assert(f.integration.inspect().issues.some(i=>i.code==='launch_home_missing'));
  const copy='/media/system/apps/usr/palm/applications/com.webos.app.home';
  f.put(BASE+'/early-home','');f.put(copy+'/cordolo-early-home','');assert(f.integration.inspect().issues.some(i=>i.code==='launch_home_missing'),'a copy without its manifest is off');

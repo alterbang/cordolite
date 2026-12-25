@@ -31,7 +31,8 @@ from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter
 from PySide6.QtQuick import QQuickView
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS = "file:///var/lib/webosbrew/rawin-launcher/current/fonts/"
+# The panel uses the TV's Museo Sans, which is LG's to ship: Inter stands in here.
+FONTS = {"file:///usr/share/fonts/MuseoSans-Medium.ttf": "Inter-Regular.ttf", "file:///usr/share/fonts/MuseoSans-Bold.ttf": "Inter-Bold.ttf"}
 APPS = [("netflix", "Netflix", "#e50914"), ("youtube.leanback.v4", "YouTube", "#ff0033"),
         ("amazon", "Prime Video", "#1a98ff"), ("org.jellyfin.webos", "Jellyfin", "#aa5cc3"),
         ("com.immich.webos", "Immich", "#4250af"), ("cdp-30", "Plex", "#e5a00d"),
@@ -117,7 +118,8 @@ def panel(app_dir):
     q = (ROOT / "ui/Launcher.qml").read_text()
     q = q.replace("import QtGraphicalEffects 1.0\n", "import Qt5Compat.GraphicalEffects\n")
     q = q.replace("import WebOSServices 1.0\n", "").replace("import WebOS.Global 1.0\n", 'import "WebOS.js" as WebOS\n')
-    q = q.replace(FONTS, (ROOT / "ui/fonts").as_uri() + "/")
+    for face, stand_in in FONTS.items():
+        q = q.replace(face, (ROOT / "tools/fonts" / stand_in).as_uri())
     start = q.index("    Service {\n        id: launchService")
     end = q.index("    Timer { id: launchTimeout;")
     stubs = "".join("    QtObject { id: %s; function callService(a) {} }\n" % name for name in
@@ -125,7 +127,7 @@ def panel(app_dir):
     # Counted, so a test can see the close-apps shortcut call its service.
     stubs += "    QtObject { id: closeAppsService; function callService(a) { shell.notice = 'closeAppsCalled'; } }\n"
     # Counted, so a test can see the inputs looked at again while the panel is up.
-    stubs += "    property int inputLoads: 0\n    function loadInputs(portsOnly) { inputLoads++; }\n    function updateRun(step, channel) {}\n    function backupRun(step, data) {}\n    function restartHomebar() {}\n    function modeRun(mode) { shell.notice = 'mode:' + mode; }\n"
+    stubs += "    property int inputLoads: 0\n    function loadInputs(portsOnly) { inputLoads++; }\n    function updateRun(step, channel) {}\n    function backupRun(step, data) {}\n    function restartCordolite() {}\n    function modeRun(mode) { shell.notice = 'mode:' + mode; }\n"
     stubs += "    property var httpCalls: []\n    function http(pathname, done, failed, body) { httpCalls.push(pathname); }\n"
     stubs += "    function buttonLoadRun() {}\n    function buttonCaptureRun(id, fresh) {}\n    function buttonBindRun(code) {}\n    function buttonUnbindRun() {}\n"
     # Recorded, so a test can see which app the panel asked to uninstall.
@@ -134,7 +136,7 @@ def panel(app_dir):
     (app_dir / "WebOS.js").write_text(".pragma library\nvar Key_webOS_Back = 461;\nvar Key_webOS_Yellow = 405;\nvar Key_webOS_Red = 403;\nvar Key_webOS_CursorShow = 1198;\nvar Key_webOS_CursorHide = 1199;\n")
     for name in ("FavouriteStore.qml", "Strings.js", "Themes.js", "About.js"):
         (app_dir / name).write_bytes((ROOT / "ui" / name).read_bytes())
-    for name in ("DeviceIcons.js", "DeviceIcon.qml", "CutBox.qml", "Saver.qml", "RaceSound.qml", "Race.js", "RaceMenu.qml", "RaceSay.qml", "RaceRoad.qml", "RaceTable.qml", "race.png"):
+    for name in ("DeviceIcons.js", "DeviceIcon.qml", "CutBox.qml"):
         (app_dir / name).write_bytes((ROOT / "ui" / name).read_bytes())
     shutil.copytree(ROOT / "ui/input-icons", app_dir / "input-icons")
     apps = []
@@ -289,9 +291,6 @@ def main():
                 {"name": "Torino di Sangro", "detail": "Abruzzo, Italia", "lat": 42.19, "lon": 14.54},
                 {"name": "Torino", "detail": "Emilia-Romagna, Italia", "lat": 44.89, "lon": 11.99}]}),
             # The big name's face in a cut theme.
-            scene("settings-title", page="settings", setting="cutTitle", pane=True, settings=dict(theme)),
-            scene("title-chakra", page="home", selected=1, favs=favs[:3], settings=dict(theme, levelRow=True, tv=True, cutTitle="chakra")),
-            scene("title-inter", page="home", selected=1, favs=favs[:3], settings=dict(theme, levelRow=True, tv=True, cutTitle="inter")),
             scene("home-weather-left", page="home", selected=0, favs=favs[:3], settings=dict(theme, levelRow=True, tv=True, weather=True, weatherLeft=True), weather={"ok": True, "temp": 7, "apparent": 5, "code": 2, "day": True, "place": "Torino"}),
             scene("apps-size-small", page="apps", selected=3, settings=dict(theme, favSize="small")),
             scene("apps-size-medium", page="apps", selected=3, settings=dict(theme, favSize="medium")),

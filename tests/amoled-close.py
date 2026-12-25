@@ -1,6 +1,6 @@
 """Free up memory closes only the apps in the background (never the one on
-screen, Homebar's helpers or LG's own), a click where there is no tile closes
-Homebar on every page but the settings menu (not while editing or with a popup
+screen, Cordolite's helpers or LG's own), a click where there is no tile closes
+Cordolite on every page but the settings menu (not while editing or with a popup
 up), and the AMOLED themes are black and white: full dark with no glow, grey icons
 and white key badges, then the colour keys, the icons and the glow come back
 one by one; the shade as deep as the other themes'; names in every
@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
  ok(js('shell.closeIds([], "")')==[])
  js('shell.notice="";shell.runCloseApps()');ok(js('shell.notice')=='closeAppsCalled','the shortcut still goes through closeAppsService')
 
- # A click on no tile closes Homebar: where it may.
+ # A click on no tile closes Cordolite: where it may.
  scene()
  for page in ['home','apps','inputs','system']:
   js('shell.page="%s";shell.selected=0'%page);ok(js('shell.backgroundClosable()'),page)
@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as tmp:
  ok(js('shell.neutral')!='#000000','a grey glow for what is not an app')
  ok(js('shell.settingFor("theme").value')=='AMOLED (colour apps and background)')
  scene(theme='amoled');ok(js('shell.neutral')=='#000000' and js('shell.greyIcons'),'the shared palette untouched')
- # Shade behind Homebar: in every theme; off hides the shade and the glow, not under the menu.
+ # Shade behind Cordolite: in every theme; off hides the shade and the glow, not under the menu.
  keys=lambda:sum([g['keys'] for g in js('shell.settingGroups')],[])
  for th in ['amoled','amoled_glow','default','lime']:
   scene(theme=th);ok('shade' in keys() and js('shell.shade') and scrim.property('visible') and js('shell.settingFor("shade").value')=='On',th)

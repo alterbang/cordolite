@@ -67,7 +67,7 @@ assert t.p(BASE + '/early-home').exists() and t.p(EARLY + '/cordolo-early-home')
 assert 'next start' in r.stdout and t.run('active').returncode != 0; count += 1
 # The app manager started with it: active, and said so in the boot log.
 t.sam(EARLY); assert t.run('active').returncode == 0
-assert t.run('boot').returncode == 0 and 'started with Cordolo as Home' in t.boot_log(); count += 1
+assert t.run('boot').returncode == 0 and 'started with Cordolite as Home' in t.boot_log(); count += 1
 # Off while it runs: the manifest is set aside, the files stay for the running Home.
 r = t.run('disable'); assert r.returncode == 0 and 'Restart the TV' in r.stdout, r.stdout + r.stderr
 assert not t.p(EARLY + '/appinfo.json').exists() and t.p(EARLY + '/main.qml').is_symlink() and not t.p(BASE + '/early-home').exists(); count += 1
@@ -88,7 +88,7 @@ assert not t.p(EARLY).exists() and not t.p(BASE + '/early-home').exists(); count
 t = TV(native=False); r = t.run('enable'); assert r.returncode != 0 and 'System HOME' in r.stderr and not t.p(EARLY).exists(); count += 1
 t = TV(area=False); r = t.run('enable'); assert r.returncode != 0 and 'no folder' in r.stderr; count += 1
 t = TV(); t.put(EARLY + '/appinfo.json', '{"id":"com.webos.app.home","version":"3.0.0"}')
-r = t.run('enable'); assert r.returncode != 0 and 'not Cordolo' in r.stderr
+r = t.run('enable'); assert r.returncode != 0 and 'not Cordolite' in r.stderr
 assert json.loads(t.p(EARLY + '/appinfo.json').read_text())['version'] == '3.0.0'
 r = t.run('disable'); assert r.returncode != 0 and t.p(EARLY + '/appinfo.json').exists()
 t.run('boot'); assert t.p(EARLY + '/appinfo.json').exists(); count += 1

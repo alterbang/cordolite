@@ -27,7 +27,7 @@ def main():
     parser.add_argument("--host", required=True, help="the TV's address")
     parser.add_argument("--config", help="launcher config (default: config/launcher.json)")
     parser.add_argument("--keep-lg-home", action="store_true", help="webOS 10: leave LG's Home in place")
-    parser.add_argument("--uninstall", action="store_true", help="remove Homebar from the TV")
+    parser.add_argument("--uninstall", action="store_true", help="remove Cordolite from the TV")
     parser.add_argument("--backup", metavar="FILE", help="copy the TV's backup.json (made in Launcher settings) to FILE")
     parser.add_argument("--restore", metavar="FILE", help="copy FILE to the TV as its backup.json, for Launcher settings → Restore")
     parser.add_argument("--identity", help="SSH private key (default: ssh's own choice)")
@@ -56,10 +56,10 @@ def main():
     if args.restore:
         data = Path(args.restore).read_bytes()
         if not json.loads(data).get("saved"):
-            sys.exit(args.restore + " is not a Homebar backup")
+            sys.exit(args.restore + " is not a Cordolite backup")
         script = "d=; for b in %s; do [ -d $b ] && d=$b; done; [ -n \"$d\" ] || exit 1; cat > $d/backup.json" % " ".join(BASES)
         if subprocess.run(ssh + [target, script], input=data).returncode:
-            sys.exit("Homebar is not installed on the TV")
+            sys.exit("Cordolite is not installed on the TV")
         print("copied; restore it on the TV in System → Launcher settings → Restore from the backup")
         return
 

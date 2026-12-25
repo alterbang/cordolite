@@ -53,7 +53,7 @@ mounted() {
 }
 
 luna() { luna-send -n 1 "luna://com.webos.applicationManager/$1" "$2" 2>/dev/null; }
-# Early Home (early-home.sh): the app manager started with Cordolo's copy as
+# Early Home (early-home.sh): the app manager started with Cordolite's copy as
 # Home and will not read Home again before the TV restarts without the copy.
 early_active() { [ -f "$BASE/early-home.sh" ] && sh "$BASE/early-home.sh" active; }
 # Marker left by apply when Home was the app in front as it was replaced.
@@ -111,13 +111,13 @@ lg_home_pids() {
 
 # The program sam starts for Home on webOS 6 and 7, and LG's saved image of its
 # running Home (CRIU), which sam would restore instead of starting anything:
-# an empty folder is mounted over each image folder while Homebar is Home.
+# an empty folder is mounted over each image folder while Cordolite is Home.
 write_wrapper() {
   cat >"$WRAPPER" <<EOF
 #!/bin/sh
-# Homebar (webOS 6 and 7): sam starts this in place of LG Home's program, with
-# its launch data; qml-runner runs Homebar's QML host with that data instead.
-exec /usr/bin/qml-runner --main file://$STAGE/main.qml "\$@" >>/tmp/homebar-home-qml.log 2>&1
+# Cordolite (webOS 6 and 7): sam starts this in place of LG Home's program, with
+# its launch data; qml-runner runs Cordolite's QML host with that data instead.
+exec /usr/bin/qml-runner --main file://$STAGE/main.qml "\$@" >>/tmp/cordolite-home-qml.log 2>&1
 EOF
   chmod 755 "$WRAPPER"
 }
@@ -165,7 +165,7 @@ case "$1" in
       # LG's running Home goes; sam starts the program again when Home is
       # next asked for, and that is now the script.
       for pid in $(pidof com.webos.app.home 2>/dev/null); do kill "$pid" 2>/dev/null; done
-      log 'qml Homebar in place of the Home program'
+      log 'qml Cordolite in place of the Home program'
       exit 0
     fi
     # sam answers only once it is up (at boot this hook runs early).
@@ -186,16 +186,16 @@ case "$1" in
     mounted || mount --bind "$STAGE" "$HOMEAPP" || { log 'mount failed: LG Home kept'; exit 1; }
     # Early Home: the app manager has had the host since it started (nothing
     # to read again, and it would refuse). The mount stays, as the mark the
-    # helper and the other scripts know Cordolo's Home by.
+    # helper and the other scripts know Cordolite's Home by.
     if [ -f "$BASE/native-home" ] && early_active; then
       rm -f "$FRONT"
-      log 'qml Homebar is Home since the start (early Home)'
+      log 'qml Cordolite is Home since the start (early Home)'
       exit 0
     fi
     if reread && home_type_is "$HOME_TYPE"; then
       home_in_front && : >"$FRONT"
       for pid in $(lg_home_pids); do kill "$pid" 2>/dev/null; done
-      log "$HOME_TYPE Homebar in LG Home place"
+      log "$HOME_TYPE Cordolite in LG Home place"
     else
       umount "$HOMEAPP" 2>/dev/null
       reread

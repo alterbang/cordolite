@@ -1,5 +1,5 @@
 .pragma library
-// Homebar colour themes (Launcher settings → Theme). "default" is the
+// Cordolite colour themes (Launcher settings → Theme). "default" is the
 // original look, spelled out; every other theme is two colours: an accent for
 // the focused tile, its ring and the glow, and a base for the tiles, pills and
 // the shade under the rail. A light base gives light tiles with dark text; the
@@ -129,7 +129,7 @@ var amoled = {
 };
 
 // Whether a theme draws the coloured glow behind the row at all (AMOLED
-// only in its last variant); "Shade behind Homebar" off turns it off too.
+// only in its last variant); "Shade behind Cordolite" off turns it off too.
 function hasGlow(id) {
     var t = find(id);
     return !t.mono || t.glow === true;

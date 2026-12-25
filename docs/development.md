@@ -15,7 +15,7 @@
 Python 3 on any computer:
 
 ```sh
-python3 tools/build.py                   # dist/rawin-launcher.tar.gz
+python3 tools/build.py                   # dist/cordolite.tar.gz
 python3 tools/build.py --config my.json  # with your own favourites
 python3 tools/deploy.py --host <tv-ip>   # build, copy over SSH and run install.sh
 ```
@@ -53,7 +53,7 @@ trial (see
 
 | Path | What |
 | :--- | :--- |
-| `ui/` | The panel shared by both variants: `Launcher.qml`, texts in `Strings.js`, colours in `Themes.js`, the About page's links and QR code in `About.js`, LocalStorage in `FavouriteStore.qml`, fonts, device choices in `DeviceIcons.js` and the tinted masks in `DeviceIcon.qml` / `input-icons/` |
+| `ui/` | The panel shared by both variants: `Launcher.qml`, texts in `Strings.js`, colours in `Themes.js`, the About page's links and QR code in `About.js`, LocalStorage in `FavouriteStore.qml`, device choices in `DeviceIcons.js` and the tinted masks in `DeviceIcon.qml` / `input-icons/` |
 | `webos4/` | The Home panel: the LG Home patch, boot hook and scripts |
 | `webos10/` | The overlay: the overlay app, helper, HTTP bridge, Home stand-in and scripts |
 | `shared/` | The setup server of both variants: the weather, the page to choose its place on a phone, and that page's QR code |
@@ -65,7 +65,7 @@ For the overlay, `tools/build.py` turns `ui/Launcher.qml` into the app's
 `webos10/panel-bridge.qml` (HTTP to the helper). The top-level `install.sh`
 picks the variant by what the TV has (`probe.sh`, which the installers also
 put next to `diagnose.sh` on the TV), see
-[Compatibility](compatibility.md#how-cordolo-opens).
+[Compatibility](compatibility.md#how-cordolite-opens).
 
 ## Checking the layout
 
@@ -153,8 +153,8 @@ None of this replaces trying a method on a real TV.
 
 Copy the `en` table in `ui/Strings.js`, translate it and add the code to
 `languages` and `names` (a regional variant such as `pt_br` also needs a case
-in `supported()` and a fallback in `get()`). The Inter font covers Latin, Greek and Cyrillic
-scripts; others would need a font with their glyphs. Corrections to the
+in `supported()` and a fallback in `get()`). The TV's Museo Sans covers Latin
+scripts; for others the TV takes the glyphs from its other fonts. Corrections to the
 translations are welcome.
 
 ## Adding a theme

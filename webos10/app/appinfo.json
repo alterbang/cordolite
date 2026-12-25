@@ -1,10 +1,10 @@
 {
   "id": "org.rawin.launcher",
   "version": "0.0.0",
-  "vendor": "rawin",
+  "vendor": "alterbang",
   "type": "qml",
   "main": "main.qml",
-  "title": "Cordolo",
+  "title": "Cordolite",
   "icon": "icon.png",
   "largeIcon": "icon.png",
   "noSplashOnLaunch": true,

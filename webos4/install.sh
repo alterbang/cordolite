@@ -1,5 +1,5 @@
 #!/bin/sh
-# Homebar installer, the Home panel variant (the panel inside LG's QML Home;
+# Cordolite installer, the Home panel variant (the panel inside LG's QML Home;
 # webOS 4 tested). Run on the TV as root, from the unpacked release:
 # sh webos4/install.sh, or sh install.sh, which picks the variant.
 set -e
@@ -42,10 +42,9 @@ for f in "$MAIN" "$CTRL"; do
 done
 # A fresh copy of the panel; files of older versions go.
 rm -rf "$BASE/current" "$BASE/restore.sh"
-mkdir -p "$BASE/current/fonts"
+mkdir -p "$BASE/current"
 cp "$TMP/main.original.qml" "$TMP/UIController.original.qml" "$TMP/main.qml" "$TMP/UIController.qml" "$BASE/"
 cp "$UI/Launcher.qml" "$UI/FavouriteStore.qml" "$UI/Strings.js" "$UI/Themes.js" "$UI/About.js" "$HERE/Config.js" "$BASE/current/"
-cp "$UI"/fonts/* "$BASE/current/fonts/"
 cp "$UI/DeviceIcons.js" "$UI/DeviceIcon.qml" "$UI/CutBox.qml" "$BASE/current/"
 mkdir -p "$BASE/current/input-icons"
 cp "$UI"/input-icons/* "$BASE/current/input-icons/"

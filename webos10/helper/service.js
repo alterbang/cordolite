@@ -17,10 +17,6 @@ const { AfterExit, cardOf } = require('./after-exit');
 const { Preloader, panelRunning, foregroundSafe } = require('./preload');
 const measureIcon = require('./mono').measure;
 const setup = require('./setup');
-const { Saver } = require('./saver');
-const { Tilt, endStale } = require('./tilt');
-const tilt = new Tilt();
-const { RaceSound } = require('./racesound');
 const { ScummVM, ID: SCUMMVM, PREFIX: GAME } = require('./scummvm');
 // One copy of the request guard, shared/guard.js: tools/build.py puts it next to
 // this file in the package, in the source tree it is two folders up.
@@ -46,9 +42,9 @@ function sameFile(a, b) {
     return x.ino === y.ino && x.dev === y.dev;
   } catch (e) { return false; }
 }
-// Whether Homebar stands in LG Home's place: Home's folder is the staged host
+// Whether Cordolite stands in LG Home's place: Home's folder is the staged host
 // (stage: native-app or app), or, for System HOME on webOS 6 (home-takeover.sh),
-// LG Home's program is Homebar's script and the folder stays LG's.
+// LG Home's program is Cordolite's script and the folder stays LG's.
 // With early Home (early-home.sh) the app manager has had the staged host as
 // Home since it started, from its copy: Home is ours before the boot hook has
 // mounted anything.
@@ -133,7 +129,6 @@ const scummvm = new ScummVM({
   log: (text) => note(text)
 });
 
-const RACE = 'cordolo:race';
 async function inventory() {
   // open: the ids the app manager has running, for the panel's mark on open apps.
   const [r, running] = await Promise.all([
@@ -157,16 +152,13 @@ async function inventory() {
     const icon = g.icon || own.icon;
     apps.push({ id: g.id, title: g.title, icon: icon, mono: monoFor(icon), removable: false });
   }
-  // The screensaver's race, opened at the wheel.
-  const raceIcon = cachedIcon(RACE, APP_DIR + '/race.png');
-  apps.push({ id: RACE, title: 'Cordolo Race', icon: raceIcon, mono: monoFor(raceIcon), removable: false });
   return { returnValue: true, apps, open };
 }
 
 // Free up memory: closes the apps running in the background, those a user
-// opened (they have a launch point), not the one on screen, not Homebar, the
+// opened (they have a launch point), not the one on screen, not Cordolite, the
 // Homebrew Channel or Input Hook, and none of LG's own (SYSTEM_IDS). LG's
-// closeAllApps closed everything, the app on screen and Homebar with it, so
+// closeAllApps closed everything, the app on screen and Cordolite with it, so
 // the screen went black for a moment and came back on the input.
 async function closeBackgroundApps() {
   const [running, front, points] = await Promise.all([
@@ -186,7 +178,7 @@ async function closeBackgroundApps() {
 }
 
 const BASE = '/var/lib/webosbrew/rawin-launcher-home';
-// Apps the panel never uninstalls: Homebar itself, the Homebrew Channel and
+// Apps the panel never uninstalls: Cordolite itself, the Homebrew Channel and
 // Input Hook (HOME needs it on the overlay).
 const KEEP_APPS = new Set([APP, 'org.webosbrew.hbchannel', 'org.webosbrew.inputhook']);
 const UPDATER = BASE + '/update.sh';
@@ -228,7 +220,7 @@ function send(res, code, body, type) {
 }
 
 // What changes something on the TV (or on its disk): only the panel asks for
-// these, with the X-Homebar header. status, check-free reads stay plain.
+// these, with the X-Cordolite header. status, check-free reads stay plain.
 function changesState(url, req) {
   const p = url.pathname;
   if (['/launch', '/close-apps', '/exit-target', '/restart', '/backup', '/home-key', '/uninstall'].includes(p)) return true;
@@ -251,7 +243,7 @@ const server = http.createServer(async (req, res) => {
       if (inv.apps) known = new Set(inv.apps.map((a) => a.id));
       return send(res, inv.returnValue ? 200 : 502, inv);
     }
-    // Uninstall one app the TV marks removable, never Homebar, the Homebrew
+    // Uninstall one app the TV marks removable, never Cordolite, the Homebrew
     // Channel or Input Hook. A Homebrew app (in the developer folder) goes
     // through dev/remove, the rest through remove, as LG's Home does it; the
     // TV answers at once and removes the app in the background.
@@ -268,22 +260,6 @@ const server = http.createServer(async (req, res) => {
       const method = folder.startsWith('/media/developer/') ? 'dev/remove' : 'remove';
       note('uninstall ' + id + ' (' + method + ')');
       return send(res, 200, await luna('luna://com.webos.appInstallService/' + method, { id: id }));
-    }
-    // The race begins and ends: where its sounds are ('' while they are being
-    // made), and the picture's own sound out of the way.
-    if (url.pathname === '/race') {
-      if (!guard.marked(req)) return send(res, 403, { returnValue: false, errorText: 'header' });
-      if ('on' in query) { const folder = raceSound.files(); if (folder) raceSound.on(); return send(res, 200, { returnValue: true, sounds: folder }); }
-      raceSound.off();
-      return send(res, 200, { returnValue: true });
-    }
-    if (url.pathname === '/tilt') {
-      if (!guard.marked(req)) return send(res, 403, { returnValue: false, errorText: 'header' });
-      raceSound.renew();
-      if ('off' in query) { tilt.off(); return send(res, 200, { returnValue: true }); }
-      res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
-      tilt.listen(res);
-      return;
     }
     if (url.pathname === '/inputs') {
       return send(res, 200, await luna('luna://com.webos.service.eim/getAllInputStatus', {}));
@@ -312,7 +288,6 @@ const server = http.createServer(async (req, res) => {
       const id = String(query.id || '');
       if (!known.size) { const inv = await inventory(); if (inv.apps) known = new Set(inv.apps.map((a) => a.id)); }
       if (!known.has(id) && !SYSTEM_IDS.test(id)) return send(res, 403, { returnValue: false, errorText: 'unknown id' });
-      if (id === RACE) return send(res, 200, await launchSaver({ saver: true, race: true }));
       if (id.startsWith(GAME)) return send(res, 200, await scummvm.launch(id));
       if (id === 'com.webos.app.home') returner.noteHomeRequest();
       // Launch parameters (the Settings page to open) as JSON, up to 2 KB.
@@ -326,7 +301,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, await luna('luna://com.webos.applicationManager/launch', { id, params }));
     }
     // A HOME key through the TV's own input path (the network remote's), for
-    // closing Homebar by BACK as System HOME on webOS 11: only a HOME the
+    // closing Cordolite by BACK as System HOME on webOS 11: only a HOME the
     // compositor handles itself gives the remote back to the app underneath.
     if (url.pathname === '/home-key' && req.method === 'POST') {
       return send(res, 200, await luna('luna://com.webos.service.networkinput/sendSpecialKey', { key: 'HOME' }));
@@ -448,8 +423,7 @@ server.on('error', (e) => console.error('rawin-launcher http: ' + e.message));
 server.listen(HTTP_PORT, '127.0.0.1');
 
 // The weather and the page to choose its place on a phone (shared/setup.js).
-// The quick panel's screensaver timer is the helper's (saver.js, below).
-setup.start(BASE, { saver: { item: () => saver.item(), set: (v) => saver.set(v) } });
+setup.start(BASE);
 
 // --- After an app exits, or LG Home shows up: back to the last input --------
 
@@ -491,7 +465,7 @@ let frontState = 'unknown';
 function onForeground(payload) {
   if (!payload || !payload.foregroundAppInfo) return;
   const card = cardOf(payload);
-  if (card !== returner.card) { note('card ' + (card || 'empty')); saver.touched(); }
+  if (card !== returner.card) note('card ' + (card || 'empty'));
   returner.onForeground(card);
   const ids = (payload.foregroundAppInfo || []).map((a) => a.appId || '');
   const state = ids.length && !foregroundSafe(ids) ? 'app' : 'free';
@@ -524,35 +498,16 @@ const preloader = new Preloader({
   },
   log: note
 });
-const raceSound = new RaceSound({
-  folder: CACHE + '/sounds',
-  note: '/tmp/rawin-launcher-race-sound.json',
-  luna: luna,
-  run: (script, folder, done) => execFile('nice', ['-n', '19', 'node', script, folder], { timeout: 600000 }, done),
-  log: note
-});
-raceSound.start();
-endStale();
-// Made ahead, once the start is over, so that the first race has them.
-setTimeout(() => raceSound.files(), 90000);
-function launchSaver(params) {
-  const id = nativeHome() ? 'com.webos.app.home' : APP;
-  if (nativeHome()) returner.noteHomeRequest();
-  return luna('luna://com.webos.applicationManager/launch', { id: id, params: params });
+// Up to 0.31.0 the race could be played, and its sounds, some 37 MB, are still in
+// the cache, which an update of the package leaves alone.
+function dropRaceFiles() {
+  const dir = CACHE + '/sounds';
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((n) => /^race-[a-z-]+\.(wav|wav\.part|json)$/.test(n)); } catch (e) {}
+  names.map((n) => dir + '/' + n).concat(CACHE + '/cordolo_race.png').forEach((f) => { try { fs.unlinkSync(f); } catch (e) {} });
+  try { fs.rmdirSync(dir); } catch (e) {}
 }
-const saver = new Saver({
-  value: readSettings().saver,
-  save: (value) => saveSettings({ saver: value }),
-  luna: luna,
-  subscribe: (uri, params, take) => {
-    const sub = service.subscribe(uri, params);
-    sub.on('response', (m) => take(m.payload));
-    return sub;
-  },
-  launch: () => launchSaver({ saver: true }),
-  log: note
-});
-saver.start();
+dropRaceFiles();
 
 setInterval(() => { if (!nativeHome()) preloader.tick(frontState).catch(() => {}); }, 10000);
 try {

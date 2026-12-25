@@ -1,4 +1,4 @@
-// Homebar, the Home panel variant (webOS 4, and any webOS whose LG Home is a
+// Cordolite, the Home panel variant (webOS 4, and any webOS whose LG Home is a
 // QML app): build patched copies of LG Home's main.qml and
 // Controllers/UIController.qml from the firmware originals.
 //
@@ -66,7 +66,7 @@ function replaceOnce(text, re, replacement, what, required) {
 function injection(ROOT) {
   return [
     '',
-    '    // Homebar: the panel on top of LG Home, in LG\'s own process.',
+    '    // Cordolite: the panel on top of LG Home, in LG\'s own process.',
     '    property bool cleanHomeStock: false',
     '    // LG Home\'s own foreground state (systemProperties), or true on a Home',
     '    // that has none to read: the panel shows whenever Home is in front and',
@@ -184,7 +184,7 @@ function injection(ROOT) {
     '        visible: ' + ROOT + '.cleanHomeStock && ' + ROOT + '.cleanHomeForeground',
     '        anchors.right: parent.right; anchors.rightMargin: 60; y: 45',
     '        width: 450; height: 58; radius: 29; color: "#152d32"',
-    '        Text { anchors.centerIn: parent; text: "BLUE · back to Homebar"; color: "#8be2cb"; font.pixelSize: 22 }',
+    '        Text { anchors.centerIn: parent; text: "BLUE · back to Cordolite"; color: "#8be2cb"; font.pixelSize: 22 }',
     '        MouseArea { anchors.fill: parent; onClicked: { ' + ROOT + '.cleanHomeStock = false; if (cleanHomeLoader.item) cleanHomeLoader.item.forceActiveFocus(); } }',
     '    }',
     ''

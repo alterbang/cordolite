@@ -19,7 +19,7 @@
         xhr.open(post ? "POST" : "GET", helper + pathname);
         // The helper refuses requests that change something without this: a web
         // page in the TV's browser cannot add it to a cross-origin request.
-        xhr.setRequestHeader("X-Homebar", "1");
+        xhr.setRequestHeader("X-Cordolite", "1");
         if (post) { xhr.setRequestHeader("Content-Type", "application/json"); xhr.send(JSON.stringify(body)); }
         else xhr.send();
     }
@@ -192,7 +192,7 @@
     }
     // The helper closes and launches the overlay process after replying, so
     // this QML instance never has to restart itself while handling a click.
-    function restartHomebar() {
+    function restartCordolite() {
         http("/restart", function() { closeHome(); }, function() { message = t("err_restart"); }, {});
     }
     // What stays visible under the overlay: the first card that is not us.
