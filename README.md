@@ -14,8 +14,8 @@ is. Press HOME again, or BACK, and it is gone.
 
 It is a smaller [Cordolo](https://github.com/msavox/cordolo), which is
 [Homebar](https://github.com/rawinek/webos-homebar) 0.20.3 with a look of its own
-and a few additions. The race, its sounds and the screensaver are gone, and no font
-is shipped: installed, it takes some 0.56 MB instead of 40. The documentation is in
+and a few additions. The race, its sounds and the screensaver are gone, and the text
+is in the TV's own font: installed, it takes some 0.6 MB instead of 40. The documentation is in
 [docs](docs/README.md).
 
 ## What it adds to Homebar
@@ -108,5 +108,6 @@ Cordolite is under the GNU Affero General Public License, version 3: see
 details are in [NOTICE](NOTICE).
 
 The panel uses the TV's own font, Museo Sans. Inter, in [tools/fonts](tools/fonts), stands
-in for it in tests and pictures, under the SIL Open Font License. Weather and place
+in for it in tests and pictures. The cut themes' titles are in Michroma or Chakra Petch
+([ui/fonts](ui/fonts), cut down to Latin). All three are under the SIL Open Font License. Weather and place
 names come from [Open-Meteo](https://open-meteo.com).

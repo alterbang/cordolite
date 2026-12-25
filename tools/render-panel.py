@@ -120,6 +120,7 @@ def panel(app_dir):
     q = q.replace("import WebOSServices 1.0\n", "").replace("import WebOS.Global 1.0\n", 'import "WebOS.js" as WebOS\n')
     for face, stand_in in FONTS.items():
         q = q.replace(face, (ROOT / "tools/fonts" / stand_in).as_uri())
+    q = q.replace("file:///var/lib/webosbrew/rawin-launcher/current/fonts/", (ROOT / "ui/fonts").as_uri() + "/")
     start = q.index("    Service {\n        id: launchService")
     end = q.index("    Timer { id: launchTimeout;")
     stubs = "".join("    QtObject { id: %s; function callService(a) {} }\n" % name for name in
@@ -291,6 +292,9 @@ def main():
                 {"name": "Torino di Sangro", "detail": "Abruzzo, Italia", "lat": 42.19, "lon": 14.54},
                 {"name": "Torino", "detail": "Emilia-Romagna, Italia", "lat": 44.89, "lon": 11.99}]}),
             # The big name's face in a cut theme.
+            scene("settings-title", page="settings", setting="cutTitle", pane=True, settings=dict(theme)),
+            scene("title-chakra", page="home", selected=1, favs=favs[:3], settings=dict(theme, levelRow=True, tv=True, cutTitle="chakra")),
+            scene("title-system", page="home", selected=1, favs=favs[:3], settings=dict(theme, levelRow=True, tv=True, cutTitle="system")),
             scene("home-weather-left", page="home", selected=0, favs=favs[:3], settings=dict(theme, levelRow=True, tv=True, weather=True, weatherLeft=True), weather={"ok": True, "temp": 7, "apparent": 5, "code": 2, "day": True, "place": "Torino"}),
             scene("apps-size-small", page="apps", selected=3, settings=dict(theme, favSize="small")),
             scene("apps-size-medium", page="apps", selected=3, settings=dict(theme, favSize="medium")),

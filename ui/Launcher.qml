@@ -458,7 +458,13 @@ FocusScope {
     // Cut themes: one short pulse (0 to 1) each time the focus moves or the page
     // changes. The tag above the name (its line and chevrons) and the focus
     // ring's snap are drawn from it; with Animations off it is always 1.
-    readonly property int titleSize: cut ? 52 : 60
+    // The big name's face in a cut theme (cutTitle): "michroma" (wide and
+    // squared, smaller), "chakra" (bold, angular) or "system" (the panel's own).
+    readonly property string cutTitle: settings.cutTitle
+    readonly property bool wideTitle: cut && cutTitle === "michroma" && michroma.status === FontLoader.Ready
+    readonly property string titleFont: wideTitle ? michroma.name
+        : cut && cutTitle === "chakra" && chakra.status === FontLoader.Ready ? chakra.name : fontName
+    readonly property int titleSize: !cut ? 60 : wideTitle ? 38 : cutTitle === "chakra" ? 50 : 52
     property real cutPulse: 1
     // Cut themes: short lines that run round the screen's edge while the panel
     // is open, one lap in edgeLap ms. edgePhase is the lap's fraction (0 to 1);
@@ -677,9 +683,12 @@ FocusScope {
         // delivers hover during that transition; a held OK keeps its target.
         return moved && foreground && visible && Date.now() >= pointerBlockedUntil && !okHeld && editIndex < 0 && editSourceIndex < 0 && editActionIndex < 0;
     }
-    // The TV's own face, in the two weights the panel uses; none is shipped.
+    // The TV's own face, in the two weights the panel uses.
     FontLoader { id: medium; source: "file:///usr/share/fonts/MuseoSans-Medium.ttf" }
     FontLoader { source: "file:///usr/share/fonts/MuseoSans-Bold.ttf" }
+    // Cut themes: the name above the row in a squared, technical face.
+    FontLoader { id: michroma; source: "file:///var/lib/webosbrew/rawin-launcher/current/fonts/Michroma-Regular.ttf" }
+    FontLoader { id: chakra; source: "file:///var/lib/webosbrew/rawin-launcher/current/fonts/ChakraPetch-Bold.ttf" }
 
     function t(key) { return Strings.get(lang, key); }
     // Whether two lists hold the same things: the app and input lists are read
@@ -801,7 +810,7 @@ FocusScope {
         var weather = s.weather !== false;
         var groups = [
             {title: "grp_about", keys: ["about"]},
-            {title: "grp_look", keys: ["lang", "theme", "shade", "size", "favSize", "levelRow", "monoIcons", "openMark", "motion"]},
+            {title: "grp_look", keys: ["lang", "theme"].concat(cut ? ["cutTitle"] : [], ["shade", "size", "favSize", "levelRow", "monoIcons", "openMark", "motion"])},
             // Live TV is switched with the inputs, so the row stays one list.
             {title: "grp_home", keys: ["rowOrder", "sources", "maxFavourites", "homeShortcuts"].concat(s.homeCloseApps === true && memory ? ["closeAppsMode"] : [])},
             {title: "grp_inputs", keys: ["inputText"].concat(s.title !== false ? ["inputHeading"] : []).concat(["inputOverflow", "liveInputs"])},
@@ -838,7 +847,7 @@ FocusScope {
                      restore: "set_restore", update: "set_update", beta: "set_beta",
                      place: "set_place", units: "set_units", temperature: "set_temperature", about: "set_about", hints: "set_hints",
                      mode: "set_mode", timeout: "set_timeout", restart: "set_restart_cordolite",
-                     sources: "set_sources", inputText: "set_input_text", inputHeading: "set_input_heading", inputOverflow: "set_input_overflow", liveInputs: "set_live_inputs", homeShortcuts: "set_home_shortcuts", rowOrder: "set_row_order", maxFavourites: "set_max_favs", favSize: "set_fav_size", levelRow: "set_level_row", monoIcons: "set_mono_icons", openMark: "set_open_mark", weatherLeft: "set_weather_left",
+                     sources: "set_sources", inputText: "set_input_text", inputHeading: "set_input_heading", inputOverflow: "set_input_overflow", liveInputs: "set_live_inputs", homeShortcuts: "set_home_shortcuts", rowOrder: "set_row_order", maxFavourites: "set_max_favs", favSize: "set_fav_size", levelRow: "set_level_row", monoIcons: "set_mono_icons", openMark: "set_open_mark", cutTitle: "set_cut_title", weatherLeft: "set_weather_left",
                      closeAppsMode: "set_close_apps_mode", button: "set_button",
                      topBar: "set_topbar"};
         var item = {key: key, title: t(names[key]), action: "setting", value: ""};
@@ -909,6 +918,9 @@ FocusScope {
         } else if (key === "inputHeading") {
             list = [{id: "hdmi", title: t("val_heading_hdmi")}, {id: "label", title: t("val_heading_label")},
                     {id: "cec", title: t("val_heading_cec")}];
+        } else if (key === "cutTitle") {
+            // Faces' own names: not translated.
+            list = [{id: "michroma", title: "Michroma"}, {id: "chakra", title: "Chakra Petch"}, {id: "system", title: "Museo Sans"}];
         } else if (key === "inputOverflow") {
             list = [{id: "ellipsis", title: t("val_input_ellipsis")}, {id: "scroll", title: t("val_input_scroll")}];
         } else if (key === "openMark") {
@@ -1086,6 +1098,8 @@ FocusScope {
             monoIcons: ["duo", "balanced", "white"].indexOf(s.monoIcons) >= 0 ? s.monoIcons : "off",
             // The corner unless chosen otherwise.
             openMark: ["bar", "off"].indexOf(s.openMark) >= 0 ? s.openMark : "corner",
+            // "inter" is what Cordolo called the panel's own face.
+            cutTitle: s.cutTitle === "inter" ? "system" : ["chakra", "system"].indexOf(s.cutTitle) >= 0 ? s.cutTitle : "michroma",
             weatherLeft: s.weatherLeft === true,
             inputIcons: DeviceIcons.assignments(s.inputIcons),
             tvIcon: DeviceIcons.tvIcon(s.tvIcon).id,
@@ -3058,10 +3072,10 @@ FocusScope {
             Row {
                 objectName: "cutTag"
                 visible: shell.cut && shell.showTitle && shell.placesCount > 0
-                y: shell.px(160) - shell.pt(shell.titleSize) - shell.px(30); spacing: shell.px(14)
+                y: shell.px(160) - shell.pt(shell.titleSize) - shell.px(shell.wideTitle ? 34 : 30); spacing: shell.px(14)
                 Text {
                     text: shell.two(Math.min(shell.selected + 1, shell.placesCount)) + " / " + shell.two(shell.placesCount)
-                    font.family: shell.fontName; font.bold: true; font.pixelSize: shell.pt(17); font.letterSpacing: 2.5*shell.u; color: shell.theme.ring
+                    font.family: shell.titleFont; font.bold: !shell.wideTitle; font.pixelSize: shell.pt(shell.wideTitle ? 13 : 17); font.letterSpacing: 2.5*shell.u; color: shell.theme.ring
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Row {
@@ -3085,7 +3099,7 @@ FocusScope {
                 width: parent.width; anchors.baseline: heroBase.top
                 visible: shell.showTitle
                 text: shell.cut ? shell.hero.title.toUpperCase() : shell.hero.title; elide: Text.ElideRight
-                font.family: shell.fontName; font.bold: true; font.pixelSize: shell.pt(shell.titleSize); font.letterSpacing: (shell.cut ? 3 : -1.8)*shell.u; color: shell.theme.heading; style: Text.Raised; styleColor: shell.theme.headingShadow
+                font.family: shell.titleFont; font.bold: !shell.wideTitle; font.pixelSize: shell.pt(shell.titleSize); font.letterSpacing: (shell.wideTitle ? 1 : shell.cut ? 3 : -1.8)*shell.u; color: shell.theme.heading; style: Text.Raised; styleColor: shell.theme.headingShadow
             }
             Text {
                 y: shell.px(174); width: parent.width; elide: Text.ElideRight

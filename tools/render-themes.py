@@ -47,6 +47,7 @@ def panel(app_dir):
     q = q.replace("import WebOSServices 1.0\n", "").replace("import WebOS.Global 1.0\n", 'import "WebOS.js" as WebOS\n')
     for face, stand_in in FONTS.items():
         q = q.replace(face, (ROOT / "tools/fonts" / stand_in).as_uri())
+    q = q.replace("file:///var/lib/webosbrew/rawin-launcher/current/fonts/", (ROOT / "ui/fonts").as_uri() + "/")
     start = q.index("    Service {\n        id: launchService")
     end = q.index("    Timer { id: launchTimeout;")
     stubs = "".join("    QtObject { id: %s; function callService(a) {} }\n" % name for name in

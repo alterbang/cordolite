@@ -7,7 +7,7 @@ terms of the GNU Affero General Public License, version 3, as published by the
 Free Software Foundation. See LICENSE.
 
 Cordolite is a fork of Cordolo (https://github.com/msavox/cordolo), changed since
-December 2026: the race, the screensaver and the fonts were removed, and the
+December 2026: the race, the screensaver and the Inter font were removed, and the
 package made smaller. It is under the same licence.
 
 Cordolo is a fork of Homebar (https://github.com/rawinek/webos-homebar),
@@ -16,7 +16,11 @@ was in Homebar 0.20.3, stays available under that licence, and its copyright
 and permission notice are kept in LICENSE-MIT. The changes and additions made
 in Cordolo are under the GNU Affero General Public License, version 3.
 
-No font is shipped with the panel: it uses the TV's own. Inter, in tools/fonts,
+Michroma and Chakra Petch, in ui/fonts, are the title faces of the cut themes.
+They are under the SIL Open Font License 1.1, whose texts are next to them, and
+cut down to Latin and the symbols the panel uses (tools/prepare-fonts.py).
+
+The rest of the panel uses the TV's own font. Inter, in tools/fonts,
 stands in for it when the panel is drawn on a computer; it is under the SIL Open
 Font License 1.1, whose text is next to it, and cut down to Latin, Greek,
 Cyrillic and common symbols.

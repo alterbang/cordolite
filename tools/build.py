@@ -27,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 APP = "org.rawin.launcher"
 SERVICE = APP + ".service"
+# Where Launcher.qml finds the title faces in the Home panel; the overlay has them in its package.
+WEBOS4_FONTS = "file:///var/lib/webosbrew/rawin-launcher/current/fonts/"
 
 
 def tgz(files, prefix="./"):
@@ -123,6 +125,7 @@ def config_js(spec, version, platform, extra=()):
 def panel_qml():
     q = (ROOT / "ui/Launcher.qml").read_text()
     q = replace_once(q, "import WebOSServices 1.0\n", "")
+    q = q.replace('source: "%s' % WEBOS4_FONTS, 'source: "fonts/')
     bridge = "".join(line for line in (ROOT / "webos10/panel-bridge.qml").read_text().splitlines(True)
                      if not line.startswith("//"))
     start = q.index("    Service {\n        id: launchService")
@@ -163,6 +166,7 @@ def webos10_ipk(spec, version):
         (app_dir + "icon.png", (ROOT / "ui/icon.png").read_bytes()),
     ]
     files += [(app_dir + name, (ROOT / "ui" / name).read_bytes()) for name in ("DeviceIcons.js", "DeviceIcon.qml", "CutBox.qml")]
+    files += [(app_dir + "fonts/" + p.name, p.read_bytes()) for p in sorted((ROOT / "ui/fonts").iterdir())]
     files += [(app_dir + "input-icons/" + p.name, p.read_bytes()) for p in input_icon_files()]
     files += [(svc_dir + p.name, p.read_bytes()) for p in sorted((ROOT / "webos10/helper").glob("*.js"))]
     # One copy of the launch-ownership module: the installer's, also the helper's.
@@ -201,6 +205,7 @@ def release_files(spec, version):
     for name in ("Launcher.qml", "FavouriteStore.qml", "Strings.js", "Themes.js", "About.js", "icon.png"):
         files.append(("ui/" + name, (ROOT / "ui" / name).read_bytes()))
     files += [("ui/" + name, (ROOT / "ui" / name).read_bytes()) for name in ("DeviceIcons.js", "DeviceIcon.qml", "CutBox.qml")]
+    files += [("ui/fonts/" + p.name, p.read_bytes()) for p in sorted((ROOT / "ui/fonts").iterdir())]
     files += [("ui/input-icons/" + p.name, p.read_bytes()) for p in input_icon_files()]
     files = slim(files)
     for name in ("install.sh", "uninstall.sh", "apply.sh"):

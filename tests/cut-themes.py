@@ -1,4 +1,5 @@
-"""The cut themes: Volt is the theme with none saved, the tag above the name
+"""The cut themes: Volt is the theme with none saved, the title's face is a
+setting shown only in a cut theme with three values, the tag above the name
 counts the places, and the lines round the screen's edge are drawn only there."""
 import importlib.util,json,tempfile
 from pathlib import Path
@@ -31,10 +32,28 @@ with tempfile.TemporaryDirectory() as tmp:
  def scene(**k):
   k.setdefault('favs',[x[0] for x in rp.APPS[:3]]);k.setdefault('inputs',rp.inputs(rp.INPUTS));k.setdefault('page','home')
   root.scene(json.dumps(k));rp.wait(200)
- # No theme saved, or one that is not known: Volt.
+ # No theme saved, or one that is not known: Volt, with the squared title.
  ok(js('shell.validSettings({}).theme')=='cut_volt' and js('shell.validSettings({theme:"nope"}).theme')=='cut_volt')
  ok(js('shell.validSettings({theme:"default"}).theme')=='default','a saved theme is kept')
+ ok(js('shell.validSettings({cutTitle:"inter"}).cutTitle')=='system','Cordolo\'s name for the own face')
+ ok(js('shell.validSettings({}).cutTitle')=='michroma' and js('shell.validSettings({cutTitle:"x"}).cutTitle')=='michroma')
+ for f in ['michroma','chakra','system']:ok(js('shell.validSettings({cutTitle:"%s"}).cutTitle'%f)==f)
+ # The three faces are loaded and differ.
  scene(settings={'theme':'cut_volt','motion':False,'lang':'en'});ok(js('shell.cut'))
+ fonts=set()
+ for f in ['michroma','chakra','system']:
+  js('shell.settings=shell.validSettings({theme:"cut_volt",motion:false,cutTitle:"%s"})'%f);rp.wait(60);fonts.add(js('shell.titleFont'))
+ ok(len(fonts)==3,fonts)
+ # The setting: in a cut theme only, after the theme, three values; OK on one keeps it.
+ scene(page='settings',setting='cutTitle',settings={'theme':'cut_volt','motion':False,'lang':'en'})
+ ok(js('shell.valueKey')=='cutTitle',js('shell.valueKey'));ok(js('shell.optionsFor("cutTitle").map(function(o){return o.id;})')==['michroma','chakra','system'])
+ ok(js('shell.t("set_cut_title")')=='Title font')
+ js('shell.ready=true');root.focusPanel();rp.wait(50)
+ key(Qt.Key_Return);ok(js('shell.pane')==1,'OK opens the values')
+ key(Qt.Key_Down);key(Qt.Key_Return);rp.wait(100);ok(js('shell.settings.cutTitle')=='chakra',js('shell.settings.cutTitle'))
+ ok(js('shell.settingKeys.indexOf("cutTitle")')==js('shell.settingKeys.indexOf("theme")')+1,'right after the theme')
+ scene(page='settings',setting='theme',settings={'theme':'default','motion':False,'lang':'en'})
+ ok(not js('shell.cut') and js('shell.settingKeys.indexOf("cutTitle")')==-1,'not offered in a rounded theme')
  # The tag counts the places of the row; the edge lines exist only in a cut theme.
  scene(selected=4,settings={'theme':'cut_ice','motion':False,'tv':True,'lang':'en'})
  ok(js('shell.placesCount')==js('shell.favSlots+shell.sourceCount+shell.homeActions.length') and js('shell.two(shell.selected+1)')=='05')
